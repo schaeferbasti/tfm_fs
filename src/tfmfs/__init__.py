@@ -1,1 +1,1 @@
-"""Feature selection with tabular foundation models. See docs/thesis_plan.md."""
+"""Feature selection with tabular foundation models. See docs/plan.md."""

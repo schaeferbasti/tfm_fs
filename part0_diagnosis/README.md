@@ -1,6 +1,6 @@
 # Part 0: where TFM selectors lose on SelectArena (diagnosis)
 
-This is the real-data analysis behind "The problem" in the [thesis plan](../docs/thesis_plan.md).
+This is the real-data analysis behind "The problem" in the [plan](../docs/plan.md).
 - **What it does:** compares CD-PFN and GAMformer against LGBMGain (the leaderboard's #1), RFImportance and MI
   on SelectArena's existing results (snapshot 2026-11-28).
 - **Data:** 71 datasets × 3 splits × 5 downstream models × 5 budgets; 25 stability bootstraps; validity at

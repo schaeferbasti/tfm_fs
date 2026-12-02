@@ -1,6 +1,6 @@
 # Feature Selection with Tabular Foundation Models
 
-Code for the thesis plan in [`docs/thesis_plan.md`](docs/thesis_plan.md): TFM-based selectors (CD-PFN, GAMformer)
+Code for the plan in [`docs/plan.md`](docs/plan.md): TFM-based selectors (CD-PFN, GAMformer)
 are among the best on SelectArena but lose on wide tables with few rows. A diagnosis and two parts:
 
 | | Question | Folder |
@@ -14,15 +14,15 @@ are among the best on SelectArena but lose on wide tables with few rows. A diagn
 ## Documentation rule
 
 - Details (results, tables, methods, caveats, how to run) go in the **README of the folder they belong to**.
-- Only the **important insights** go into [`docs/thesis_plan.md`](docs/thesis_plan.md), with a link to that
+- Only the **important insights** go into [`docs/plan.md`](docs/plan.md), with a link to that
   README.
-- `docs/` holds only the thesis plan, `prior_work.md` and figures.
+- `docs/` holds only the plan, `prior_work.md` and figures.
 
 ## Layout
 
 ```
 HANDOFF.md                current state and next steps, for the next person or agent
-docs/                     thesis plan, notes on earlier work (prior_work.md), figures
+docs/                     plan, notes on earlier work (prior_work.md), figures
 src/tfmfs/                shared library, used by all parts
   selectors/              one interface: scores(X, y) -> (p,), select(X, y, k)
     cdpfn.py              CD-PFN (varselpfn); also loads our own fine-tuned checkpoints
@@ -51,7 +51,7 @@ tests/
 - Part 1, step 1 (pre-registered synthetic sweep) is done.
 - Part 2 has a first synthetic measurement.
 
-The full picture is in [Conclusions so far](docs/thesis_plan.md#conclusions-so-far-2026-12-02) in the thesis plan.
+The full picture is in [Conclusions so far](docs/plan.md#conclusions-so-far-2026-12-02) in the plan.
 
 **Conclusions.**
 - **GAMformer's wide-data loss is width.** It is reproduced on synthetic data even without its row cap, and

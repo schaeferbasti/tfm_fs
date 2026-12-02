@@ -1,4 +1,4 @@
-# Feature Selection with Tabular Foundation Models: Thesis Plan
+# Feature Selection with Tabular Foundation Models: Plan
 
 Dec 2, 2026 · @Bastian · agreed with supervisor
 

@@ -1,6 +1,6 @@
 # Handoff
 
-Read this first, then the [thesis plan](docs/thesis_plan.md) (Summary and "Conclusions so far"). Last updated
+Read this first, then the [plan](docs/plan.md) (Summary and "Conclusions so far"). Last updated
 2026-12-02.
 
 ## The project in three lines
@@ -15,9 +15,9 @@ Read this first, then the [thesis plan](docs/thesis_plan.md) (Summary and "Concl
 
 - **Details go in the README of the folder they belong to.** Results, tables, methods, caveats and how to run
   sit next to the code: `part0_diagnosis/`, `part1_prior/`, `part2_symmetry/`, `src/tfmfs/<package>/`.
-- **Only the important insights go into [`docs/thesis_plan.md`](docs/thesis_plan.md).** Update its Summary,
+- **Only the important insights go into [`docs/plan.md`](docs/plan.md).** Update its Summary,
   "Conclusions so far", the risks and the Next steps, and link to the folder README for the details.
-- **`docs/` stays small:** the thesis plan, `prior_work.md` and `figures/`. Don't add reports there.
+- **`docs/` stays small:** the plan, `prior_work.md` and `figures/`. Don't add reports there.
 - **Imported code is integrated**, not kept in a separate folder. Library code goes into `src/tfmfs`, scripts
   into a numbered `partN_*/NN_*.py`, and the text into that part's README.
 - **Never edit a pre-registered protocol** (`part1_prior/step1_preregistration.md`). Add deviations to the
@@ -28,7 +28,7 @@ Read this first, then the [thesis plan](docs/thesis_plan.md) (Summary and "Concl
 
 | What | Where |
 |---|---|
-| Plan, conclusions, next steps | [`docs/thesis_plan.md`](docs/thesis_plan.md) |
+| Plan, conclusions, next steps | [`docs/plan.md`](docs/plan.md) |
 | Real-data diagnosis: 9 findings, robustness checks, GAMformer internals | [`part0_diagnosis/README.md`](part0_diagnosis/README.md) |
 | Step 1 synthetic sweep: protocol, H1–H4 tests, tables, deviations | [`part1_prior/README.md`](part1_prior/README.md), [`step1_preregistration.md`](part1_prior/step1_preregistration.md) |
 | Symmetry findings so far | [`part2_symmetry/README.md`](part2_symmetry/README.md) |

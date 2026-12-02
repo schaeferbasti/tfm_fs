@@ -48,7 +48,7 @@ Figures: `docs/figures/part1_step1/`.
   reproduce it through width or n ≪ p.
 - The interaction blind spot appears on both kinds of data and for both TFMs.
 
-See also [Conclusions so far](../docs/thesis_plan.md#conclusions-so-far-2026-12-02) in the thesis plan.
+See also [Conclusions so far](../docs/plan.md#conclusions-so-far-2026-12-02) in the plan.
 
 ### Confirmatory tests (BH over the 15-test family; `results/part1/selectarena_sweep/tables/tests.csv`)
 

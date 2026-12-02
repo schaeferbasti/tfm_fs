@@ -188,15 +188,35 @@ Two of them change conclusions above.
 
 **4. Weaker evidence and fairness.**
 - The interaction evidence is one product pair per dataset, about 0 on binary targets for nearly every method.
-- If SelectArena's LGBMGain uses LightGBM defaults (`min_child_samples = 20`, not checked), it is handicapped at
-  n = 60–150. "Best when n ≪ p" holds against benchmark defaults. LassoNet and TabPFN-Wide were not run.
+- **LGBMGain is not handicapped at small n** (checked 2026-12-02). SelectArena's selector (branch
+  `add-lgbm-gain`, `methods/lgbm_gain.py`) uses LightGBM defaults (100 trees) with gain importance, but sets
+  `min_child_samples = min(20, n // 4)` so that splits are possible below 80 rows. At n = 60, p = 512 (binary,
+  rep 0) 58 features get non-zero gain. "CD-PFN is best when n ≪ p" holds against a fair LGBMGain, though not
+  a tuned one. LassoNet and TabPFN-Wide were not run.
 - CD-PFN (default) and GAMformer ran with seed 0 only.
 
+**5. Main effects alone show no hidden width effect** (2026-12-02; `01b_sweep_by_signal_type.py`, table
+`s2a_main_effects.csv`). Average precision of the 6 main effects, with the pair removed from the ranking
+(1 = the 6 are ranked first), p = 64 → 512 → 4,096:
+
+| n | CD-PFN | LGBMGain | Lasso | GAMformer |
+|---|---|---|---|---|
+| 150 | 0.80 → 0.68 → 0.57 | 0.74 → 0.52 → 0.35 | 0.65 → 0.52 → 0.46 | 0.65 → 0.20 → 0.12 |
+| 300 | 0.94 → 0.91 → 0.84 | 0.88 → 0.78 → 0.69 | 0.83 → 0.71 → 0.73 | 0.87 → 0.73 → 0.29 |
+| ≥ 1,000 | 1.00 at every p | 0.98–1.00 | 0.85–0.92 | 0.98 → 0.92 → 0.31 |
+
+- At n ≥ 1,000 CD-PFN ranks the 6 main effects first at every p, also when subsampled to 1,024 rows. So H1 at
+  n = 5,000 could only detect a width effect through the pair: the main-effect part of recall@8 is saturated.
+- Where main effects are not saturated (n = 150–300), CD-PFN loses less with p than every other method. This
+  confirms H1's conclusion on a metric that can move.
+
 **What to do.**
-- From existing data: report pair results by p and task, and main-effect AUPRC and ranks next to recall@8.
+- ~~From existing data: report pair results by p and task, and main-effect AUPRC and ranks next to recall@8.~~
+  Done 2026-12-02 (points 1 and 5).
 - On SelectArena: run CD-PFN-full on the datasets where the wrapper subsamples (n > `row_budget(p)`) and
   compare downstream error. This tests whether CD-PFN's large-n losses are the wrapper's. It does not apply to
-  the n < 300 microarrays, where CD-PFN sees every row.
+  the n < 300 microarrays, where CD-PFN sees every row. The real-data pattern that makes this urgent is in
+  [part 0](../part0_diagnosis/README.md#cd-pfn-on-subsampled-datasets-2026-12-02-exploratory).
 - In the rerun (`01_sweep_pxn.py`):
   - make the number of correlated proxies grow with p (dense or factor correlation);
   - vary s so that k < s;

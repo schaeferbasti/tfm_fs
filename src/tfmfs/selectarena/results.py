@@ -63,6 +63,16 @@ RAW_FILES = {
 }
 for _m in ["RFImportance", "MI", "F-Test"]:
     RAW_FILES[_m] = {k: PUBLISHED / _m / f"{k}_{_m}.csv" for k in ("performance", "stability", "validity")}
+#: PACE screening (TabICL column encoder + a dependence statistic) and its matched Raw baselines share one file per
+#: kind; the readers below keep only the requested method's rows.
+PACE = ["PACE-SIS", "PACE-DC", "PACE-HSIC"]
+RAW = ["Raw-SIS", "Raw-DC", "Raw-HSIC"]
+for _m in [*PACE, *RAW]:
+    RAW_FILES[_m] = {
+        "performance": ADDED / "performance" / "performance_pace_r0f0-r0f2.csv",
+        "stability": ADDED / "stability" / "stability_pace.csv",
+        "validity": ADDED / "validity" / "validity_pace.csv",
+    }
 
 
 def _cached(name: str, build):
@@ -133,7 +143,8 @@ def stability_selections(method: str) -> pd.DataFrame:
         df = pd.concat(rows, ignore_index=True)
         df = df.drop_duplicates(["method", "data_foundry_task_id", "repeat"], keep="last")
         df["label"] = df["method"].map(method_label)
-        assert set(df["label"]) == {method}, set(df["label"])
+        df = df[df["label"] == method].copy()  # files shared by several methods (PACE / Raw)
+        assert len(df), method
         df["budget_index"] = df["method"].str.split("__").str[3].astype(int)
         df["dataset"] = df["data_foundry_task_id"].map(task_dataset)
         out = []

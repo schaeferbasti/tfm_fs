@@ -165,7 +165,7 @@ def stability_pairs(sa: pd.DataFrame, sb: pd.DataFrame, *, n_boot: int = 300, se
                 "effect": point_a - point_b,  # > 0: a is more stable
                 "ci_low": float(np.nanquantile(diffs, 0.025)),
                 "ci_high": float(np.nanquantile(diffs, 0.975)),
-                "p": float(max(p, 1 / n_boot)),
+                "p": float(min(1.0, max(p, 1 / n_boot))),  # all-zero differences (identical selections) give 2
                 "n_budgets": len(mats),
             }
         )

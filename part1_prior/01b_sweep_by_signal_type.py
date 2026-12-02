@@ -65,6 +65,34 @@ def main() -> None:
     big = df[(df["n"] >= 1000) & (df["role"] == "interaction")]
     print(big.pivot_table(index="method", columns="p", values="found").round(2).to_string())
 
+    # added 2026-12-02: the pair by task (default CD-PFN vs CD-PFN-full shows the row budget's effect)
+    pair = df[(df["n"] == 5000) & (df["role"] == "interaction")]
+    print("\nInteraction features at n = 5000: found in top 8 / median rank (0 = top), by task and p")
+    for v, agg in (("found", "mean"), ("rank", "median")):
+        print(pair.pivot_table(index=["method", "task"], columns="p", values=v, aggfunc=agg).round(2).to_string())
+
+    # added 2026-12-02: main effects alone, so the saturated recall@8 does not hide a width effect
+    main_fx = main_effects(df)
+    main_fx.to_csv(args.out / "s2a_main_effects.csv", index=False)
+    print("\nMain effects only: average precision (the pair removed from the ranking), mean over datasets")
+    print(main_fx.pivot_table(index=["n", "method"], columns="p", values="ap_main").round(2).to_string())
+    print("\nMain effects only: rank of the worst main effect (5 = all 6 on top), median over datasets")
+    print(main_fx.pivot_table(index=["n", "method"], columns="p", values="worst_rank", aggfunc="median").to_string())
+
+
+def main_effects(df: pd.DataFrame) -> pd.DataFrame:
+    """Per dataset and method: average precision of the 6 main effects in the ranking with the 2 pair features
+    removed (1 = the 6 main effects are ranked first), and the rank of the worst main effect in that ranking."""
+    rows = []
+    for key, g in df.groupby(["method", "n", "p", "task", "rep"]):
+        main = np.sort(g.loc[g["role"] != "interaction", "rank"].to_numpy())
+        pair = g.loc[g["role"] == "interaction", "rank"].to_numpy()
+        adj = np.array([r - (pair < r).sum() for r in main])
+        ap = float(np.mean([(i + 1) / (r + 1) for i, r in enumerate(adj)]))
+        rows.append({**dict(zip(["method", "n", "p", "task", "rep"], key)), "ap_main": ap,
+                     "worst_rank": int(adj.max())})
+    return pd.DataFrame(rows)
+
 
 if __name__ == "__main__":
     main()

@@ -47,12 +47,16 @@ Read this first, then the [plan](docs/plan.md) (Summary and "Conclusions so far"
 - GAMformer's wide-data loss is width.
 - CD-PFN's is not width or few rows. On real data it is a loss to LightGBM gain importance specifically.
 - Both TFMs miss pure interactions.
-- CD-PFN's row heuristics cost stability, not accuracy.
+- CD-PFN's row heuristics cost stability, and on interactions also accuracy: with subsampling the product pair
+  drops from rank 7 to 454 as p grows to 4,096; with all rows it stays at 13 (re-analysis 2026-12-02).
+- The sweep's null result on width is partly built in: added columns are easy, independent noise. See
+  "Weaknesses of the sweep" in the [part 1 README](part1_prior/README.md).
 
 **Not done or open:**
 - **The `seed` cluster experiment** (check 1a; also Part 2, step 2 on real data) has not been run or collected.
   Its figure `fig_r3` does not exist yet.
-- **Nothing is committed.** All of the above is uncommitted on `main`.
+- **The 2026-12-02 re-analysis** (sweep weaknesses) is in the part 1 README, the plan and part 0 row 3, not
+  committed yet.
 
 ## Next steps (in order)
 
@@ -61,7 +65,9 @@ Read this first, then the [plan](docs/plan.md) (Summary and "Conclusions so far"
    `part0_diagnosis/03_robustness.py --seed-runs results/selectarena_runs/seed`. Write the result into the
    part 0 README and the insight into the plan.
 2. **Rerun the sweep on CD-PFN's own prior and on densely correlated tables** (`part1_prior/01_sweep_pxn.py`,
-   `tfmfs.synthetic.transforms`). This tests the remaining explanations of CD-PFN's real-data loss.
+   `tfmfs.synthetic.transforms`). This tests the remaining explanations of CD-PFN's real-data loss. Also fix the
+   sweep's limits (correlated proxies growing with p, k < s, an interaction dose-response, 2b at p > 512,
+   multiclass) and run CD-PFN-full on the SelectArena datasets where the wrapper subsamples rows.
 3. **Part 2, step 1:** measure GAMformer at p > 2²⁰/n and TabPFN-family importances under column permutations
    vs seeds.
 4. **Part 1, steps 2–3:** build a prior with interaction mechanisms and dense correlation, keeping wide,

@@ -134,6 +134,77 @@ CD-PFN-full versions of H1 (unadjusted) are also inside the ROPE: +0.038, +0.002
   (`tfmfs.synthetic.transforms`). Inside the trained ranges the copula is close to CD-PFN's prior, which may
   flatter CD-PFN.
 
+### Weaknesses of the sweep (re-analysis 2026-12-02, exploratory)
+
+Found by re-reading the existing tables (`s2a_by_signal_type.csv`, `s2a_cells_decoy_share.csv`); no new runs.
+Two of them change conclusions above.
+
+**1. CD-PFN's row subsampling costs it the interaction pair as p grows.**
+- CD-PFN's wrapper (`max_rows='auto'`, `varselpfn.api.row_budget`) keeps the largest n with
+  n·(n + p)·p ≤ the cost of 10,000 rows × 100 features, and never fewer than 1,024 rows. At n = 5,000 it keeps
+  all rows up to p = 256, then 4,192 (p = 512), 3,262 (768), 2,670 (1,024), 1,421 (2,048) and 1,024 (4,096).
+- recall@8 hides the effect. At n ≥ 1,000 CD-PFN finds all 6 main effects at every p, and the binary pair is
+  about 0 at every p. So only the regression pair (2 of 8 features, half the datasets) can still move the
+  average.
+- Pair features, regression, n = 5,000 (20 features per cell: 10 datasets × 2):
+
+  | p | 64 | 256 | 512 | 1,024 | 2,048 | 4,096 |
+  |---|---|---|---|---|---|---|
+  | CD-PFN: found in top 8 | 0.70 | 0.65 | 0.40 | 0.30 | 0.10 | 0.20 |
+  | CD-PFN: median rank (0 = top) | 6.5 | 7 | 8.5 | 38.5 | 66.5 | 454 |
+  | CD-PFN-full: found in top 8 | – | – | 0.40 | 0.40 | 0.40 | 0.40 |
+  | CD-PFN-full: median rank | – | – | 9 | 11 | 12 | 13 |
+  | LGBMGain: found in top 8 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+
+- Same network, same data; only the number of rows differs. So the drop with p is the row budget, not width.
+  Interactions need more rows than main effects, so they are lost first.
+- **Correction:** "subsampling costs stability, not accuracy" holds for main effects only. On interactions it
+  costs accuracy, and more as p grows.
+- Still true: even with all rows (CD-PFN-full) the pair is found 40% of the time vs 100% for LGBMGain. The
+  interaction weakness is the network's; subsampling adds to it.
+- H1's baseline is not neutral: LGBMGain's binary pair falls from 0.85 (p = 64) to 0.00 (p = 4,096) at
+  n = 5,000, which flatters CD-PFN's DiD.
+- Caveat: 20 features per cell. The rank gap (13 vs 454) is stronger evidence than 0.40 vs 0.20.
+
+**2. Width only adds easy features.**
+- Every column beyond the 8 relevant blocks is independent of S\*, and the number of correlated decoys is fixed
+  at 56 whatever p is.
+- Decoy share is about 0.00 for CD-PFN, LGBMGain and Lasso at n ≥ 300 and every p (GAMformer: 0.20–0.23 at
+  p = 4,096).
+- So H1 tested width with only easy noise added, and its null is partly built into the generator. On
+  microarrays and meteorological fields, extra width adds features correlated with the signal.
+
+**3. Gaps between the sweep and the real-data loss.**
+- **Small k is never tested.** The real-data loss is at small k; the sweep has s = 8 and k ∈ {8, 16}, never
+  many weak relevant features with k ≪ s.
+- **2b stays inside p ≤ 512 by design**, but the validity loss to explain is a p > 512 effect. "Not a
+  preference for prior-like noise" holds only where there is no loss. CD-PFN's preference for binary noise
+  (0.68) is unexplained.
+- **The decision branch reads too kindly.** Literally "H2 true, H1 false → shared difficulty", but under H2
+  CD-PFN degrades least, so the sweep reproduces no CD-PFN loss at all; "not reproduced" is the accurate
+  reading.
+- **One design point.** s, equal signal shares, SNR 4, ρ = 0.6 and block size 8 are fixed. No multiclass,
+  categoricals, missing values or imbalance.
+
+**4. Weaker evidence and fairness.**
+- The interaction evidence is one product pair per dataset, about 0 on binary targets for nearly every method.
+- If SelectArena's LGBMGain uses LightGBM defaults (`min_child_samples = 20`, not checked), it is handicapped at
+  n = 60–150. "Best when n ≪ p" holds against benchmark defaults. LassoNet and TabPFN-Wide were not run.
+- CD-PFN (default) and GAMformer ran with seed 0 only.
+
+**What to do.**
+- From existing data: report pair results by p and task, and main-effect AUPRC and ranks next to recall@8.
+- On SelectArena: run CD-PFN-full on the datasets where the wrapper subsamples (n > `row_budget(p)`) and
+  compare downstream error. This tests whether CD-PFN's large-n losses are the wrapper's. It does not apply to
+  the n < 300 microarrays, where CD-PFN sees every row.
+- In the rerun (`01_sweep_pxn.py`):
+  - make the number of correlated proxies grow with p (dense or factor correlation);
+  - vary s so that k < s;
+  - add an interaction dose-response (share of signal; XOR on binary features, threshold interactions,
+    three-way products);
+  - run 2b at p > 512;
+  - include multiclass targets.
+
 ### Deviations from the protocol (added after the runs)
 
 Deviations 1–6 are in the protocol itself.

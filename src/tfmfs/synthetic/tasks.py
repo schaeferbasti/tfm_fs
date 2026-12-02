@@ -10,8 +10,6 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 import numpy as np
-from varselpfn import prior as vp
-from varselpfn.train import load_config
 
 
 @dataclass
@@ -38,6 +36,8 @@ class Task:
 
 
 def cdpfn_prior() -> dict:
+    from varselpfn.train import load_config
+
     return load_config("cd_pfn")["prior"]
 
 
@@ -47,6 +47,8 @@ def sample_task(n: int, p: int, seed: int, family: str | None = None, prior: dic
 
     family: 'scm', 'xfirst', or None for CD-PFN's own mixture weights.
     """
+    from varselpfn import prior as vp
+
     prior = prior or cdpfn_prior()
     rng = np.random.default_rng(seed)
     for _ in range(max_tries):

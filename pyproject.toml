@@ -19,9 +19,14 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest"]
+# scripts with figures; `tfmfs.selectarena` and `tfmfs.cluster` also need SelectArena (installed, or SELECTARENA_REPO)
+analysis = ["matplotlib"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+"tfmfs.cluster" = ["jobs/*.jsonl"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -22,9 +22,14 @@ def mean_jaccard(selections: list[np.ndarray], p: int) -> float:
 
 def nogueira(selections: list[np.ndarray], p: int) -> float:
     """Nogueira, Sechidis & Brown (2018) stability: 1 = identical sets, ~0 = as random selections of the same sizes."""
-    Z = _matrix(selections, p).astype(float)
-    M = Z.shape[0]
-    if M < 2:
+    return nogueira_matrix(_matrix(selections, p))
+
+
+def nogueira_matrix(Z: np.ndarray) -> float:
+    """Nogueira stability of a 0/1 matrix (reruns x features); same formula as SelectArena's leaderboard."""
+    Z = np.asarray(Z, dtype=float)
+    M, p = Z.shape
+    if M < 2 or p == 0:
         return float("nan")
     k_bar = Z.sum(axis=1).mean()
     denom = (k_bar / p) * (1 - k_bar / p)

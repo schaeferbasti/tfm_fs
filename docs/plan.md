@@ -14,7 +14,12 @@ Dec 2, 2026 · @Bastian · agreed with supervisor
     it likely comes from structure the generator lacks, such as dense correlation.
   - See [Step 1 results](#step-1-results-2026-12-02).
 - **Plan, part 1: improve the prior for wide, few-row tables.** Generate synthetic tables with many features and few rows, continue pretraining a selector on them, and check that it improves on wide data without losing performance elsewhere.
-- **Plan, part 2: measure and use symmetry.** A selector should give the same answer whatever the column order. Measure how much the selection and the downstream performance change when columns are permuted, then use this, for example by averaging over permutations.
+- **Plan, part 2: permutations to understand TFMs and to stabilise selections.** Originally "measure and use symmetry": a selector should give the same answer whatever the column order. *2026-12-04:* CD-PFN turned out to be column-order equivariant, so the framing is widened to three kinds of permutation:
+  - column order (GAMformer, Kumo);
+  - row subsamples and seeds: the randomness from a TFM's limited context, and averaging it out;
+  - value shuffles within a column, as a probe of what a TFM's representation encodes: the Kumo CLS study, with Markus Herre.
+
+  See [Part 2 in detail](#part-2-in-detail-measure-and-use-symmetry).
 - **Thesis link.** Both parts study the bias of feature selection methods (relevant features missed, irrelevant ones selected) and target the high-dimensional, interdependent data of the application (meteorological profiles and fields, extreme events). This diverges from the original search-based plan; the supervisor approved the change.
 
 ## Conclusions so far (2026-12-02)
@@ -27,12 +32,12 @@ The table puts both kinds of evidence side by side for each weakness.
 
 | Weakness | Real data (SelectArena) | Synthetic data (part 1, step 1) | Conclusion |
 | --- | --- | --- | --- |
-| **CD-PFN loses at small k on p > 512** | +15 pp error vs LGBMGain, at every cut-off tried; only at small k. Not significant vs RFImportance, absent vs MI. | Not reproduced. No width effect up to p = 4,096 (H1 not met). Few rows hurt every method, CD-PFN least (H2 met). | Real, but against tree importance, not against selectors in general. Not caused by width or n < p as such. *2026-12-02:* 6 of the 17 datasets are wide **and** long, so CD-PFN subsamples rows there; they carry much of the loss (+10 pp vs +4 pp on the n < 300 microarrays, budgets pooled). Across all 18 subsampled datasets CD-PFN never beats LGBMGain (13 losses, 0 wins). Wrapper or LGBMGain's strength with many rows: CD-PFN-full on these datasets decides. |
+| **CD-PFN loses at small k on p > 512** | +15 pp error vs LGBMGain, at every cut-off tried; only at small k. Not significant vs RFImportance, absent vs MI. | Not reproduced. No width effect up to p = 4,096 (H1 not met). Few rows hurt every method, CD-PFN least (H2 met). | Real, but against tree importance, not against selectors in general. Not caused by width or n < p as such. *2026-12-02:* 6 of the 17 datasets are wide **and** long, so CD-PFN subsamples rows there; they carry much of the loss (+10 pp vs +4 pp on the n < 300 microarrays, budgets pooled). Across all 18 subsampled datasets CD-PFN never beats LGBMGain (13 losses, 0 wins). *2026-12-03:* CD-PFN with all rows (split 0) is better on 10 of the 18 subsampled datasets and worse on 1, closing about a third of the gap to LGBMGain (+6.0 → +3.8 pp). All 6 wide ones improve; their small-k gap falls from +9.6 to +5.8 pp. So the wrapper explains part of the loss, not all of it. |
 | **GAMformer loses on p > 100** | +17 pp vs LGBMGain, robust vs LGBMGain and RFImportance | Reproduced (H3): recall falls with p even where its row cap does not apply, and feature chunking above p = 2,048 costs another 0.08 | Width far beyond its 10-feature prior. Confirmed. |
 | **Interactions** | Interaction-heavy datasets favour tree importance over **both** TFMs. The CD-PFN-specific part is not robust to proxies without trees. | The pure product pair is the main miss: at n ≥ 1,000, CD-PFN finds it 12–20% of the time and GAMformer almost never; LGBMGain finds it 64% of the time at n = 5,000. All main effects are found. | The clearest weakness shared by both TFMs. CD-PFN's prior has 8% product mechanisms; GAMformer is main effects only. |
-| **Stability on large n** | CD-PFN's losses go with its row subsampling and case-control heuristics; GAMformer's with its 2,048-row context | At n = 5,000, no subsampling (CD-PFN-full) gives about the same recall (0.80 vs 0.78), but the average hides the interaction pair: with subsampling its median rank falls to 454 at p = 4,096, without it stays at 13 | The wrapper heuristics cost stability, and on interactions also accuracy, growing with p as the row budget shrinks (re-analysis 2026-12-02). They cannot explain the n < 300 microarray losses (CD-PFN sees every row there). The seed-only check (1a) is pending. |
+| **Stability on large n** | CD-PFN's losses go with its row subsampling and case-control heuristics; GAMformer's with its 2,048-row context | At n = 5,000, no subsampling (CD-PFN-full) gives about the same recall (0.80 vs 0.78), but the average hides the interaction pair: with subsampling its median rank falls to 454 at p = 4,096, without it stays at 13 | The wrapper heuristics cost stability, and on interactions also accuracy, growing with p as the row budget shrinks (re-analysis 2026-12-02). They cannot explain the n < 300 microarray losses (CD-PFN sees every row there). A synthetic seed preview shows the mechanism: with subsampling, the seed alone gives top-16 Nogueira 0.37–0.61, but the strong relevant features stay in the top k for every seed and the changes fall on near-zero noise beyond them. *2026-12-03, real data:* on the imbalanced datasets of the `seed` experiment, CD-PFN-full is 0.06–0.34 more stable than default CD-PFN on the same bootstraps. That step is case-control, not subsampling, so case-control costs stability too. Where the wrapper changes nothing, CD-PFN is still less stable than F-Test: part of the instability is the model. The rest of check 1a is pending. |
 | **Validity (noise picked) on p > 512** | CD-PFN −23 pp vs F-Test; GAMformer shows the same against F-Test and RFImportance | Not explained by noise shape (H4 not met, real and synthetic). On real data with p ≤ 256, CD-PFN is among the most valid selectors. | A high-dimensional effect shared by both TFMs, not a preference for prior-like noise. *2026-12-02:* not shared by the univariate TFM selector PACE, which stays as valid as F-Test on p > 512 (0.90). It belongs to the multivariate TFM selectors. |
-| **Other TFM selectors** (PACE, Kumo CLS) | PACE (TabICL column encoder + a dependence statistic, one feature at a time) and Kumo CLS are filter-level: +6 to +8 pp vs LGBMGain, slightly better than F-Test and MI. The encoding adds 1–4 pp over the matched Raw statistic. No wide-data weakness of their own; on p > 512 at small k CD-PFN, GAMformer and PACE all end about +16 to +21 pp behind LGBMGain. PACE's 2,000-row cap costs 0.10–0.15 stability vs F-Test. | — | Multivariate TFM selectors are strongest but lose their lead and validity on wide data; univariate ones are weaker but width-insensitive. The TFM representation alone adds little. Row caps cost stability in every TFM wrapper. ([part 0](../part0_diagnosis/README.md#other-tfm-selectors-pace-and-kumo-cls-2026-12-02-exploratory)) |
+| **Other TFM selectors** (PACE, Kumo CLS) | PACE (TabICL column encoder + a dependence statistic, one feature at a time) is filter-level: +6 to +8 pp vs LGBMGain, slightly better than F-Test and MI. *Corrected 2026-12-04:* Kumo CLS is above the filters (Elo 1280 vs MI 1232, F-Test 1217; LGBMGain 1357), nearly as valid as F-Test (0.83 vs 0.85), but much less stable (0.51 vs 0.68). The encoding adds 1–4 pp over the matched Raw statistic. No wide-data weakness of their own; on p > 512 at small k CD-PFN, GAMformer and PACE all end about +16 to +21 pp behind LGBMGain. PACE's 2,000-row cap costs 0.10–0.15 stability vs F-Test. | — | Multivariate TFM selectors are strongest but lose their lead and validity on wide data; univariate ones are weaker but width-insensitive. The TFM representation alone adds little. Row caps cost stability in every TFM wrapper. ([part 0](../part0_diagnosis/README.md#other-tfm-selectors-pace-and-kumo-cls-2026-12-02-exploratory)) |
 | **Column order** (part 2) | — | CD-PFN is column-order equivariant by design (score differences about 10⁻⁷). GAMformer's chunks are a random partition of the features. | Symmetry matters for GAMformer (chunking) and the TabPFN family, not for CD-PFN |
 
 **What follows for the plan.**
@@ -42,7 +47,11 @@ The table puts both kinds of evidence side by side for each weakness.
 
   Width and n < p stay in the ablation as controls. Before building the prior, rerun the sweep on CD-PFN's own prior and on densely correlated tables (Next steps 2).
 - **Limits of the sweep (re-analysis 2026-12-02).** The null result on width is partly built in: added columns are independent of the signal and the 56 correlated decoys do not grow with p (decoy share about 0 at n ≥ 300). The sweep also never tests k < s, and 2b stays at p ≤ 512. Details and fixes: [part 1 README](../part1_prior/README.md#weaknesses-of-the-sweep-re-analysis-2026-12-02-exploratory).
-- **Part 2.** CD-PFN serves as an equivariant reference. The symmetry measurement should focus on GAMformer and TabPFN-family importances. The `seed` cluster runs are needed to separate wrapper randomness from column order.
+- **Part 2.** CD-PFN serves as an equivariant reference. The symmetry measurement should focus on GAMformer and TabPFN-family importances. The `seed` cluster runs are needed to separate wrapper randomness from column order. *2026-12-04:* part 2 is widened to permutations as a tool. It adds two lines:
+  - the context budget of CD-PFN (row ensembles, feature chunks), which targets a loss already measured;
+  - a Kumo CLS study (what the CLS token encodes, and a better CLS selector).
+
+  See [Part 2 in detail](#part-2-in-detail-measure-and-use-symmetry).
 - **Benchmark.** SelectArena's validity test favours univariate filters. Permuted-column noise is not a stricter test than Gaussian noise.
 - **Application.** Meteorological fields are wide and densely correlated, so the open correlation question is also the one closest to the application.
 
@@ -75,9 +84,9 @@ The table puts both kinds of evidence side by side for each weakness.
 
 ## The plan in two parts
 
-| | Part 1: improve the prior | Part 2: measure and use symmetry |
+| | Part 1: improve the prior | Part 2: permutations (originally: measure and use symmetry) |
 | --- | --- | --- |
-| **Question** | Do TFM selectors fail on wide, few-row tables because the prior lacks them, and does adding them fix it? | How much does a TFM selector's answer depend on column order, and can we turn that into better selection? |
+| **Question** | Do TFM selectors fail on wide, few-row tables because the prior lacks them, and does adding them fix it? | How much does a TFM selector's answer depend on column order, and can we turn that into better selection? *Widened 2026-12-04:* also the randomness of a limited context, and value shuffles as a probe of TFM representations (Kumo CLS) |
 | **What we change** | The synthetic training data (the prior), then continued pretraining | Nothing in training: inference with permuted columns |
 | **What we measure** | Selection quality on synthetic data with known relevant features; downstream performance on SelectArena | Variability of selected sets and downstream performance across permutations |
 | **Success** | Better on n < p and wide data **and** no loss on the rest of SelectArena | Variability quantified; permutation averaging improves stability and, ideally, performance |
@@ -218,11 +227,53 @@ The order of columns in a table carries no meaning, so a feature selector should
 - **CD-PFN is column-order equivariant by design.** It has no feature-index or random embeddings, and its scores differ across column orders only by float rounding (about 10⁻⁷). Its only randomness is row subsampling and case-control chunks on large data. It is the reference: any order effect in the other selectors is architecture- or wrapper-specific.
 - **GAMformer's feature chunks depend on a random partition.** It splits the features into chunks above p ≈ 2²⁰ / n, and each chunk is a separate GAM. In the synthetic sweep, going from p = 2,048 to 4,096 (where chunking starts) costs it another 0.08 recall against LGBMGain (H3c). Column order and seed act through this partition, which makes GAMformer the first target of step 1.
 - **Real-data stability losses are tied to wrapper heuristics.** For CD-PFN these are subsampling and case-control; for GAMformer, the 2,048-row context. Step 2 must therefore separate seed randomness from column order. The `seed` cluster experiment (25 seeds vs bootstraps on 15 datasets) does this on real data, but its results are not collected yet.
+- **What the seed changes (synthetic preview, 2026-12-02).** Default CD-PFN with 6 seeds, n = 5,000, where it subsamples rows: top-8 Nogueira 0.75–0.90 and top-16 0.37–0.61 from the seed alone, lower when fewer rows are kept. The features selected for every seed are exactly the relevant ones; the slots beyond them are near-zero noise that changes with the seed, and borderline interaction features flip. So seed instability looks large in the stability metric but costs little in which relevant features are found. Averaging over seeds or using all rows should remove most of it, and it must be separated from column-order effects before any claim about symmetry. Details: [part 2 README](../part2_symmetry/README.md#seed-preview-2026-12-02-what-cd-pfns-seed-changes).
+
+### Widened framing (2026-12-04): permutations as a tool
+
+CD-PFN, the strongest TFM selector, is column-order equivariant, and the randomness and losses measured so far come from the limited context (row subsampling, case-control). Part 2 therefore covers three kinds of permutation. Steps 1–5 above stay, as the column-order line. Details are in the [part 2 README](../part2_symmetry/README.md).
+
+- **Context budget (idea, step 6).** A TFM's context fits about rows × columns, so on large or wide data something has to give. Compare, for CD-PFN:
+  - one row subsample (default);
+  - all rows;
+  - several row subsamples with averaged scores;
+  - random feature chunks with more rows each, averaged over partitions.
+
+  This shows whether a TFM selector is limited more by rows or by columns, and may give a better selector without retraining.
+- **Kumo CLS study (designed, step 7; with Markus Herre).** The general question: what is in a TFM's CLS token, and how can we improve it, for feature selection and for the TFM itself? Kumo CLS scores a feature by how much shuffling its values changes Kumo-Tabular's CLS row embedding (encoder only).
+  - **Where it stands (leaderboard, 2026-12-04):** Elo 1280, clearly above MI (1232) and F-Test (1217), below LGBMGain (1357). Validity 0.83, close to F-Test (0.85). Stability 0.51, well below F-Test (0.68): its weakest point.
+  - **Targets:** Elo above LGBMGain; stability and validity above F-Test.
+  - **Code reading (phase 0, done 2026-12-04):**
+    - every scored row carries its own label in each of its cells, so the score mixes relevance with the row's own label;
+    - each token combines three columns, and the row-wise attention uses rotary position embeddings, so column order matters twice;
+    - Kumo CLS uses one random column order, transform and sign pattern, one row subsample and one shuffle per feature, all of which add unwanted randomness. This is the first suspect for its low stability.
+  - **Phases:**
+    - pilot and pre-registration;
+    - *what is in the CLS* (on Kumo and TabICL, synthetic and semi-synthetic data with known truth):
+      - target swap;
+      - context vs label-free query rows;
+      - scores by feature type with a conditional shuffle;
+      - probes against raw-X baselines;
+      - tokens and layers;
+      - column order;
+    - *a better CLS selector:*
+      - Kumo's own estimator ensemble and repeated shuffles, for stability;
+      - a probe-based score;
+      - label-free scoring;
+      - shadows;
+      - pair scores;
+      - group shuffles;
+
+      each against a matched baseline without Kumo;
+    - later, *improving the CLS token itself* by fine-tuning the encoder with a feature-relevance objective.
+  - Details: [part 2 README](../part2_symmetry/README.md#kumo-cls-study-design-2026-12-04-phase-0-done-nothing-run).
 
 ### What we learn about TFMs
 
 - How far current TFM architectures are from the symmetry they should have, measured where it matters for users: the selected features.
 - Whether permutation averaging is a cheap, general fix, or whether symmetry needs to be built into the architecture.
+- Whether a TFM selector is limited more by its row budget or by width, when the context is fixed (context budget).
+- What a TFM's row summary (Kumo's CLS token) knows about relevance: whether its compression keeps the features that matter for y, and whether it sees interactions that univariate filters miss.
 
 ### Risks
 
@@ -232,9 +283,13 @@ The order of columns in a table carries no meaning, so a feature selector should
 ## Next steps
 
 1. ~~Run the p × n synthetic sweep (part 1, step 1) to confirm the cause of the wide-data losses.~~ Done 2026-12-02. The cause is not width or n < p for CD-PFN; it is width for GAMformer. CD-PFN's weak spot is interactions.
-2. Run CD-PFN-full (no row subsampling) on the 18 SelectArena datasets where the wrapper subsamples rows, through the benchmark's downstream evaluation. This tests whether part of CD-PFN's loss, including on p > 512, is the wrapper's ([part 0](../part0_diagnosis/README.md#cd-pfn-on-subsampled-datasets-2026-12-02-exploratory)). The largest datasets may not fit in memory without subsampling; start with those up to about 20,000 rows.
+2. ~~Run CD-PFN without row subsampling on the 18 subsampled SelectArena datasets.~~ Done for split 0 (2026-12-03): the wrapper explains about a third of CD-PFN's loss to LGBMGain there ([part 0](../part0_diagnosis/README.md#cd-pfn-with-all-rows-on-the-subsampled-datasets-2026-12-03)). Remaining: splits 1–2 and stability, the one dataset where all rows hurts (`homesite_quote_conversion`), and whether case-control buys accuracy on imbalanced data.
 3. Repeat the sweep on CD-PFN's own prior and on densely correlated tables, to test the remaining explanations of CD-PFN's real-data loss. Fix the sweep's limits at the same time: correlated proxies that grow with p, k < s, an interaction dose-response, 2b at p > 512, multiclass targets.
-4. Run the permutation measurement on SelectArena (part 2, step 1); it needs no training and gives a first result quickly. The cluster seed-stability runs (`seed`, robustness check 1a) are still to be collected.
+4. Part 2:
+   - Kumo CLS: check the phase 0 code reading and what his studies already cover with Markus, run the pilot, pre-register, then the first experiments (A1–A4);
+   - check the context-budget idea locally (score averaging over the seed preview's seeds);
+   - the column-order measurement of GAMformer and Kumo is lower priority, at narrow width only;
+   - the cluster seed-stability runs (`seed`, robustness check 1a) are still to be collected.
 5. Set up continued pretraining of CD-PFN with a prior that adds interaction mechanisms and correlated blocks, and keeps wide, few-row tables (part 1, steps 2–3).
 6. Prepare a first wide meteorological dataset (profiler levels or ERA5 fields around coastal events) as a real application test.
 

@@ -62,7 +62,22 @@ def test_frozen_job_lists():
     from tfmfs.cluster.runner import EXPERIMENTS, read_jobs
 
     sizes = {exp: len(read_jobs(exp)) for exp in EXPERIMENTS}
-    assert sizes == {"seed": 2420, "s2a": 6500, "d2a": 800, "s2b": 7680, "r2b": 1280}
+    assert sizes == {
+        "seed_stability": 2420,
+        "width_sweep": 6500,
+        "width_downstream": 800,
+        "noise_validity": 7680,
+        "noise_validity_real": 1280,
+        "cls_probe": 280,
+    }
+    ext = {exp: len(read_jobs(exp, ext=True)) for exp in EXPERIMENTS if exp != "cls_probe"}
+    assert ext == {
+        "seed_stability": 4500,
+        "width_sweep": 3200,
+        "width_downstream": 800,
+        "noise_validity": 3840,
+        "noise_validity_real": 640,
+    }
 
 
 def test_job_ids_match_result_file_names():
@@ -70,8 +85,30 @@ def test_job_ids_match_result_file_names():
     from tfmfs.cluster import experiments as E
     from tfmfs.cluster.runner import read_jobs
 
-    for exp in ("s2a", "r2b"):
+    for exp in ("width_sweep", "noise_validity_real"):
         ids = [E.job_id(j) for j in read_jobs(exp)]
         assert len(set(ids)) == len(ids)
-    job = json.loads('{"exp": "s2a", "p": 4096, "n": 60, "task": "regression", "rep": 4, "method": "CD-PFN"}')
+    job = json.loads('{"exp": "width_sweep", "p": 4096, "n": 60, "task": "regression", "rep": 4, "method": "CD-PFN"}')
     assert E.job_id(job) == "method=CD-PFN__n=60__p=4096__rep=4__task=regression"
+
+
+def test_kumo_atlas_probes_without_kumo():
+    """The atlas and the probe score run on given embeddings (no Kumo model needed)."""
+    from tfmfs.selectors import kumo_cls as K
+
+    rng = np.random.default_rng(0)
+    n, p, d = 120, 6, 32
+    Xn = rng.standard_normal((n, p))
+    y = Xn[:, 0] + 0.1 * rng.standard_normal(n)
+    E = np.column_stack([Xn[:, :1] * 3, rng.standard_normal((n, d - 1))])  # the CLS holds x0 only
+    L = np.stack([E, E])
+    lab = {"own": (E, L), "perm": (rng.standard_normal((n, d)), np.stack([E, E]))}
+    names = [f"x{j}" for j in range(p)]
+    out = K.atlas(lab, Xn, y, {"f": Xn[:, 0]}, 60, names, "regression")
+    assert out["targets"]["own"]["f"] > 0.9 > out["targets"]["perm"]["f"]
+    assert out["retention"]["own"]["x0"] > 0.9 > out["retention"]["own"]["x1"]
+    assert len(out["cka"]["perm"]) == 3
+    probe = K._CrossFitProbe(E[60:], y[60:], "regression", seed=0)
+    shuffled = E[60:].copy()
+    shuffled[:, 0] = rng.permutation(shuffled[:, 0])
+    assert probe.loss_increase(shuffled) > 0.5 > abs(probe.loss_increase(E[60:]))

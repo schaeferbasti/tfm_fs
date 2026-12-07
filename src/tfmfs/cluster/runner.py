@@ -2,13 +2,16 @@
 
     # worker i of M (array task): jobs i, i + M, i + 2M, ... of the list (sorted by estimated cost, so the
     # workers get a similar share); results that exist already are skipped, so a rerun resumes
-    python -m tfmfs.cluster run --exp s2a --out <results dir> --worker $SLURM_ARRAY_TASK_ID --n-workers 200
+    python -m tfmfs.cluster run --exp width_sweep --out <results dir> --worker $SLURM_ARRAY_TASK_ID --n-workers 200
 
     # pilot: time the k most expensive jobs of each method (results kept), then print a projection
-    python -m tfmfs.cluster run --exp s2a --out <results dir> --pilot 1
+    python -m tfmfs.cluster run --exp width_sweep --out <results dir> --pilot 1
 
     # status: done / failed / timed out / missing per method
-    python -m tfmfs.cluster run --exp s2a --out <results dir> --status
+    python -m tfmfs.cluster run --exp width_sweep --out <results dir> --status
+
+``--ext`` uses the extension job list (``jobs_<exp>_ext.jsonl``: PACE / Kumo, see ``experiments.py``).
+``--methods`` keeps only the jobs of the given methods (before the worker split), e.g. Kumo on GPU workers.
 
 Each result is ``<out>/<exp>/<job id>.json``, written atomically. A failure writes ``status: error`` with the
 traceback; ``--retry-errors`` runs those jobs again.
@@ -27,12 +30,20 @@ from pathlib import Path
 from tfmfs.paths import RUNS
 
 JOBS = Path(__file__).resolve().parent / "jobs"  # the frozen job lists (committed; see scripts.write_lists)
-EXPERIMENTS = ["seed", "s2a", "d2a", "s2b", "r2b"]
+EXPERIMENTS = [
+    "seed_stability",
+    "width_sweep",
+    "width_downstream",
+    "noise_validity",
+    "noise_validity_real",
+    "cls_probe",
+]
 
 
-def read_jobs(exp: str) -> list[dict]:
-    path = JOBS / f"jobs_{exp}.jsonl"
-    return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+def read_jobs(exp: str, ext: bool = False, methods: list[str] | None = None) -> list[dict]:
+    path = JOBS / f"jobs_{exp}{'_ext' if ext else ''}.jsonl"
+    jobs = [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+    return [j for j in jobs if j.get("method") in methods] if methods else jobs
 
 
 def _apply_caches() -> None:
@@ -76,12 +87,12 @@ def run_one(job: dict, out: Path, retry_errors: bool = False) -> dict | None:
     return result
 
 
-def status(exp: str, out: Path) -> None:
+def status(exp: str, out: Path, ext: bool = False, methods: list[str] | None = None) -> None:
     from tfmfs.cluster import experiments as E
 
     counts: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
     seconds: dict[str, list[float]] = defaultdict(list)
-    for job in read_jobs(exp):
+    for job in read_jobs(exp, ext, methods):
         key = job.get("method", exp)
         path = out / exp / f"{E.job_id(job)}.json"
         if not path.exists():
@@ -96,11 +107,11 @@ def status(exp: str, out: Path) -> None:
         print(f"{key:20s} {dict(c)}{extra}")
 
 
-def pilot(exp: str, out: Path, k: int) -> None:
+def pilot(exp: str, out: Path, k: int, ext: bool = False, methods: list[str] | None = None) -> None:
     """Run the k most expensive jobs per method; project the total from measured / estimated time."""
     from tfmfs.cluster import experiments as E
 
-    jobs = read_jobs(exp)
+    jobs = read_jobs(exp, ext, methods)
     by_method: dict[str, list[dict]] = defaultdict(list)
     for job in jobs:
         by_method[job.get("method", exp)].append(job)
@@ -136,11 +147,13 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--pilot", type=int, default=0)
     parser.add_argument("--status", action="store_true")
     parser.add_argument("--retry-errors", action="store_true")
+    parser.add_argument("--ext", action="store_true", help="extension job list (PACE / Kumo)")
+    parser.add_argument("--methods", nargs="+", help="only the jobs of these methods")
     parser.add_argument("--threads", type=int, default=None, help="torch threads (default: the CPUs available)")
     args = parser.parse_args(argv)
 
     if args.status:
-        status(args.exp, args.out)
+        status(args.exp, args.out, args.ext, args.methods)
         return
     _apply_caches()
     import torch
@@ -148,9 +161,9 @@ def main(argv: list[str] | None = None) -> None:
     available = len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else (os.cpu_count() or 8)
     torch.set_num_threads(args.threads or available)
     if args.pilot:
-        pilot(args.exp, args.out, args.pilot)
+        pilot(args.exp, args.out, args.pilot, args.ext, args.methods)
         return
-    jobs = read_jobs(args.exp)
+    jobs = read_jobs(args.exp, args.ext, args.methods)
     mine = jobs if args.worker is None else jobs[args.worker :: args.n_workers]
     for i, job in enumerate(mine):
         r = run_one(job, args.out, retry_errors=args.retry_errors)

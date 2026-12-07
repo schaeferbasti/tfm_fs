@@ -1,4 +1,5 @@
-"""1a: seed-only vs bootstrap stability of CD-PFN and GAMformer, from the ``seed`` cluster runs.
+"""1a: seed-only vs bootstrap stability of CD-PFN and GAMformer (and, as an exploratory extension, PACE-SIS / -DC /
+-HSIC and Kumo CLS), from the ``seed_stability`` cluster runs.
 
 Per dataset, method and budget (Nogueira stability of the raw-column top-k sets):
 
@@ -26,7 +27,17 @@ import pandas as pd
 
 from selectarena.benchmark.fs_config import _get_budget_feature_count
 
-BASE = {"CD-PFN": "CD-PFN", "CD-PFN-full": "CD-PFN", "GAMformer": "GAMformer", "GAMformer-allrows": "GAMformer"}
+BASE = {
+    "CD-PFN": "CD-PFN",
+    "CD-PFN-full": "CD-PFN",
+    "GAMformer": "GAMformer",
+    "GAMformer-allrows": "GAMformer",
+    # exploratory extension (2026-12-06): no deterministic variant, so no S_det
+    "PACE-SIS": "PACE-SIS",
+    "PACE-DC": "PACE-DC",
+    "PACE-HSIC": "PACE-HSIC",
+    "Kumo-CLS-Markus": "Kumo-CLS-Markus",
+}
 
 
 def _raw(scores: dict, sources: dict | None, b: int) -> list[str]:

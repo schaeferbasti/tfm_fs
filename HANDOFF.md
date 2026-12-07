@@ -1,14 +1,15 @@
 # Handoff
 
 Read this first, then the [plan](docs/plan.md) (Summary and "Conclusions so far"). Last updated
-2026-12-04.
+2026-12-07.
 
 ## The project in three lines
 
 - **Thesis:** feature selection with tabular foundation models (TFMs). The two TFM selectors are CD-PFN
   (`varselpfn`) and GAMformer, evaluated on the SelectArena benchmark.
 - **Part 1:** improve CD-PFN's prior (its synthetic training data), then continue pretraining.
-- **Part 2:** measure how much selections depend on column order, and use that (permutation averaging).
+- **Part 2:** permutations as a tool. Main line since 2026-12-07: the Kumo CLS study with Markus Herre: what is
+  encoded in Kumo-Tabular's CLS tokens, and how to use it for feature selection.
 - **Part 0**, the diagnosis on SelectArena, motivates both parts.
 
 ## Documentation rule
@@ -40,10 +41,13 @@ Read this first, then the [plan](docs/plan.md) (Summary and "Conclusions so far"
 
 **Done:**
 - Part 0, step 1 (real-data diagnosis), and robustness checks 1b, 1c and 1d.
-- Part 1, step 1: the pre-registered sweep on the copula generator (`s2a`, `d2a`, `s2b`, `r2b`).
+- Part 1, step 1: the pre-registered sweep on the copula generator (`width_sweep`, `width_downstream`, `noise_validity`, `noise_validity_real`).
 - Part 2: the first synthetic finding, that CD-PFN is column-order equivariant.
 
 **Main insights:**
+- Check 1a (2026-12-06): for GAMformer, PACE and Kumo CLS most bootstrap instability is their own seed
+  (share 0.55–0.84), and a 5-seed score average recovers 0.07–0.10 stability; for CD-PFN the seed is a minority
+  (0.28) and averaging does nothing.
 - GAMformer's wide-data loss is width.
 - CD-PFN's is not width or few rows. On real data it is a loss to LightGBM gain importance specifically.
 - Both TFMs miss pure interactions.
@@ -51,7 +55,7 @@ Read this first, then the [plan](docs/plan.md) (Summary and "Conclusions so far"
   the top k for every seed. The slots beyond them are filled by near-zero noise that changes with the seed
   (top-16 Nogueira 0.37–0.61 from the seed alone), and borderline interaction features flip in and out.
 - On real data, CD-PFN's case-control step costs 0.06–0.34 bootstrap stability on all 4 imbalanced binary
-  datasets of the `seed` experiment; without it CD-PFN is about as stable as F-Test there. Where the wrapper
+  datasets of the `seed_stability` experiment; without it CD-PFN is about as stable as F-Test there. Where the wrapper
   does nothing, CD-PFN is still less stable than F-Test, so part of the instability is the model
   (`06_cdpfn_full_stability.py`, 2026-12-03).
 - CD-PFN's row heuristics cost stability, and on interactions also accuracy: with subsampling the product pair
@@ -70,24 +74,34 @@ Read this first, then the [plan](docs/plan.md) (Summary and "Conclusions so far"
   ones improve.
 
 **Not done or open:**
-- **The `seed` cluster experiment** (check 1a; also Part 2, step 2 on real data) is partly collected
-  (2026-12-03): only its 90 CD-PFN-full runs (`condition=det`), copied to `results/selectarena_runs/seed/` and
-  analysed by `part0_diagnosis/06_cdpfn_full_stability.py`. Missing: the `seed` and `boot` conditions (CD-PFN
-  and GAMformer, 2,250 jobs) and GAMformer-allrows (80). `03_robustness.py --seed-runs` and `fig_r3` need them.
+- **Kumo CLS and PACE in the synthetic experiments (2026-12-06, collected, not analysed):** `width_sweep` (+3,200 runs),
+  `noise_validity` (+3,840), `noise_validity_real` (+640) and `width_downstream` (+800 files `methods=ext__…`, downstream errors of Kumo and PACE) are
+  in `results/selectarena_runs/`. These are an exploratory extension of the pre-registered sweep. The analysis
+  scripts (`01a_selectarena_sweep.py`, `METHODS`) ignore them so far. The job code is integrated (2026-12-06): `python -m tfmfs.cluster … --ext`,
+  frozen lists `jobs_<exp>_ext.jsonl`, run record in the cluster README. The cluster's SelectArena had an
+  uncommitted imputer patch (`keep_empty_features=True`), noted there.
+- **`noise_validity_real`'s 80 errors are rerun** (2026-12-06, now ok; part 1, deviation 7). The old error files are in
+  `results/selectarena_runs/_replaced_2026-12-06/noise_validity_real/`. The part 1 numbers that excluded them are not yet
+  updated.
 - **CD-PFN with all rows on the 18 subsampled datasets** is collected for split 0 only
   (`CDPFNAllRowsFeatureSelector`, run `selectarena_cd_pfn_allrows` on another cluster; files in
   `results/selectarena_runs/cdpfn_allrows/`). Its code is not in SelectArena-dev, so it is unconfirmed whether
   it also switches off case-control (`balance`). Splits 1–2 and stability runs would allow per-dataset tests.
-- **Kumo CLS, full runs** are running on the cluster (started 2026-12-02 by Bastian): performance splits 1–2,
-  stability and validity. Until now SelectArena-dev has only `performance_kumo_cls_markus_r0f0.csv`
-  (split 0), so Kumo is descriptive only in part 0, step 5.
+- **Kumo CLS, full runs are done** (checked 2026-12-06): performance splits 1–2, stability and validity are in
+  SelectArena-dev's `results/added` (`performance_kumo_cls_markus_r0f1-r0f2.csv`, `stability_/validity_kumo_cls_markus.csv`).
+  So Next step 3 (fully include PACE and Kumo in part 0) can start.
 
 ## Next steps (in order)
 
-1. **Finish the `seed` experiment** on the cluster (the `seed` and `boot` conditions and GAMformer-allrows;
-   [how-to](src/tfmfs/cluster/README.md)), then run
-   `part0_diagnosis/03_robustness.py --seed-runs results/selectarena_runs/seed`. Write the result into the
-   part 0 README and the insight into the plan.
+0. **Kumo CLS first experiments, before the meeting with Markus (2026-12-09).** Code written and checked locally
+   on CPU 2026-12-07, not run on the cluster. Pull the repo on calculco, install it in the venv, smoke test, then
+   submit `cls_probe` (280 jobs, synthetic and semi-synthetic); about 13 GPU-hours. The commands are in the
+   [cluster README](src/tfmfs/cluster/README.md#the-kumo-cls-experiment-cls_probe-gpu). Then analyse with
+   `part2_symmetry/03_cls_probe.py` and write a one-page summary for the meeting. What they measure and what each outcome means: [part 2 README](part2_symmetry/README.md#first-experiments-2026-12-07-what-is-in-the-cls-and-what-it-gives-for-selection).
+1. **Seed ensembles on SelectArena.** Check 1a (done 2026-12-06, part 0 README) shows that averaging scores over
+   5 seeds adds 0.07–0.10 bootstrap stability for GAMformer, PACE and Kumo CLS (Kumo 0.59 → 0.69, PACE to F-Test
+   level), but nothing for CD-PFN. Next: run the averaged variants on SelectArena's performance and validity
+   tasks to see what they cost in Elo.
 2. **Finish the CD-PFN all-rows comparison.** Split 0 is done (`07_cdpfn_allrows.py`: the wrapper explains
    about a third of the large-n loss). Still to do:
    - confirm `CDPFNAllRowsFeatureSelector`'s settings (`max_rows=None`; `balance`?);
@@ -108,10 +122,14 @@ Read this first, then the [plan](docs/plan.md) (Summary and "Conclusions so far"
    sweep's limits (correlated proxies growing with p, k < s, an interaction dose-response, 2b at p > 512,
    multiclass).
 5. **Part 2** (widened 2026-12-04 to "permutations as a tool"; [part 2 README](part2_symmetry/README.md)):
-   - **Kumo CLS study:** "what is in a CLS token, and how can we improve it". Designed with Markus Herre;
-     phase 0 (reading Kumo's `sdm` code, commit `98f61289`) done 2026-12-04, nothing run. Targets: Elo above
-     LGBMGain, stability and validity above F-Test (now 1280 vs 1357; 0.51 vs 0.68; 0.83 vs 0.85). Next: check
-     the code reading and his existing studies with Markus, pilot, pre-registration, then A1–A4.
+   - **Kumo CLS study** (main line; step 0 above): Q1 what is encoded in the CLS tokens, Q2 how to use it for
+     selection. Phase 0 (reading Kumo's `sdm` code, commit `98f61289`) done 2026-12-04. First experiments
+     (2026-12-07): the CLS atlas (probes under true, other-target and permuted context labels; retention; layers;
+     CKA), free scores (probe score, retention, steering) and the shuffle conditions A1–A5, on n context rows plus
+     2,000 query rows per table (`tfmfs.synthetic.probe`, `tfmfs.selectors.kumo_cls`, cluster `cls_probe`,
+     `part2_symmetry/03_cls_probe.py`).
+     Targets: Elo above LGBMGain, stability and validity above F-Test (now 1280 vs 1357; 0.51 vs 0.68; 0.83 vs
+     0.85). After the meeting: pre-register, then build the first selector variant.
    - **Context budget for CD-PFN:** an idea; a first local check is averaging scores over the seed preview's
      seeds.
    - **Column order of GAMformer and Kumo:** lower priority, at narrow width only.
@@ -137,5 +155,9 @@ Read this first, then the [plan](docs/plan.md) (Summary and "Conclusions so far"
 - **Part 0 scripts** need SelectArena's `results/added`, from branch `analysis/cdpfn-gamformer`. The local
   checkout lacks it, so these scripts were only import-checked after the move.
 - **Frozen job lists:** `src/tfmfs/cluster/jobs/*.jsonl` must not be regenerated, because result files are
-  named by job id. Rebuilding `s2a` needs `varselpfn`.
+  named by job id.
+- **Experiment names (renamed 2026-12-07):** `seed` → `seed_stability`, `s2a` → `width_sweep`, `d2a` →
+  `width_downstream`, `s2b` → `noise_validity`, `r2b` → `noise_validity_real`, `kp` → `cls_probe`. Data and result
+  file names are unchanged; the mapping and the pre-registration labels (2a, 2b) are in the cluster README. Result
+  folders on the clusters still have the old names. Rebuilding `width_sweep` needs `varselpfn`.
 - **Cluster runs** are not in git. Copy them from the cluster into `results/selectarena_runs/`.

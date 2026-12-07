@@ -11,6 +11,14 @@ Variants (documented arguments only; the repository's selector code is not chang
   chunks, so the fit is deterministic. Otherwise identical to ``CDPFNFeatureSelector._fit_feature_scoring``.
 * ``GAMformer-allrows``: the wrapper's ``max_context_samples`` raised to the number of rows (``max_context_cells``
   unchanged), so the GAM sees every row when rows x features <= 2^20; deterministic then.
+
+Extension methods (PACE-SIS / PACE-DC / PACE-HSIC, Kumo-CLS-Markus; added after the pre-registration):
+
+* PACE ignores ``random_state``; its only randomness is the row subsample for n > 2000, seeded by
+  ``_outer_random_state`` (default 42, as in the published extra-benchmark runs). ``random_state = 0`` keeps that
+  default; ``random_state >= 1`` is passed as ``_outer_random_state``, so the ``seed_stability`` experiment varies it.
+* PACE and Kumo stop at the time limit themselves and fill the unscored features with the random fallback. A fit
+  that reaches ``TIME_LIMIT`` is stored as ``status: timeout`` (partial scores kept as ``partial_scores``).
 """
 
 from __future__ import annotations
@@ -36,7 +44,14 @@ CLASS = {
     "F-Test": "FTestFeatureSelector",
     "Lasso": "LassoFeatureSelector",
     "ElasticNet": "ElasticNetFeatureSelector",
+    "PACE-SIS": "PACESISFeatureSelector",
+    "PACE-DC": "PACEDCFeatureSelector",
+    "PACE-HSIC": "PACEHSICFeatureSelector",
+    "Kumo-CLS-Markus": "KumoCLSMarkusFeatureSelector",
 }
+#: Methods that enforce the time limit themselves (SIGALRM inside the wrapper, or deadline checks), so no outer
+#: alarm is set, and a fit that reaches the limit returns partial scores instead of raising.
+SELF_LIMITED = ("GAMformer", "GAMformer-allrows", "PACE-SIS", "PACE-DC", "PACE-HSIC", "Kumo-CLS-Markus")
 EVAL_METRIC = {"binary": "roc_auc", "multiclass": "log_loss", "regression": "rmse"}
 TIME_LIMIT = 3600  # SelectArena's selector time limit (fs_time of the FSBench strings)
 
@@ -82,15 +97,19 @@ def make_selector(method: str, *, random_state: int = 0, n_rows: int | None = No
     if method == "GAMformer-allrows":
         assert n_rows is not None
         sel.max_context_samples = max(sel.max_context_samples, int(n_rows))
+    if method.startswith("PACE") and random_state:
+        sel._outer_random_state = int(random_state)
     return sel
 
 
-def settings(method: str, n_rows: int | None = None) -> dict:
+def settings(method: str, n_rows: int | None = None, random_state: int = 0) -> dict:
     """The non-default settings of a method variant (recorded with every result)."""
     if method == "CD-PFN-full":
         return {"max_rows": None, "balance": "off"}
     if method == "GAMformer-allrows":
         return {"max_context_samples": int(n_rows) if n_rows else None}
+    if method.startswith("PACE"):
+        return {"row_subsample_seed": int(random_state) if random_state else 42}
     return {}
 
 
@@ -99,8 +118,8 @@ def score(method: str, X: pd.DataFrame, y: pd.Series, problem_type: str, *, rand
     sel = make_selector(method, random_state=random_state, n_rows=len(X))
     t0 = time.monotonic()
     try:
-        # GAMformer's wrapper enforces the time limit itself with SIGALRM, which an outer alarm would clash with
-        limit = nullcontext() if method.startswith("GAMformer") else wall_limit(TIME_LIMIT)
+        # GAMformer's and Kumo's wrappers enforce the time limit with SIGALRM, which an outer alarm would clash with
+        limit = nullcontext() if method in SELF_LIMITED else wall_limit(TIME_LIMIT)
         with limit:
             sel.fit_transform(
                 X=X,
@@ -112,9 +131,12 @@ def score(method: str, X: pd.DataFrame, y: pd.Series, problem_type: str, *, rand
     except Timeout:
         return {"status": "timeout", "seconds": time.monotonic() - t0, "scores": None}
     scores = {str(k): float(v) for k, v in sel._feature_scores.items()}
+    seconds = time.monotonic() - t0
+    if method in SELF_LIMITED and not method.startswith("GAMformer") and seconds >= TIME_LIMIT:
+        return {"status": "timeout", "seconds": seconds, "scores": None, "partial_scores": scores}
     return {
         "status": "ok",
-        "seconds": time.monotonic() - t0,
+        "seconds": seconds,
         "scores": scores,
         "random_fallback": bool(sel._feature_selection_random_features),
     }

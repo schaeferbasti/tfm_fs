@@ -1,6 +1,6 @@
 """Part 0 (2026-12-03): what CD-PFN's case-control step costs in bootstrap stability.
 
-The `seed` cluster experiment's deterministic condition runs CD-PFN-full (``max_rows=None, balance='off'``) on
+The `seed_stability` cluster experiment's deterministic condition runs CD-PFN-full (``max_rows=None, balance='off'``) on
 bootstrap samples r = 0..9 of 9 datasets. The published SelectArena stability runs of default CD-PFN use the same
 bootstrap samples (repeat r draws with ``np.random.default_rng(42 + r)``; repeat 0 was checked to reproduce), so
 the two are paired sample by sample.
@@ -12,9 +12,9 @@ On these 9 datasets default CD-PFN never subsamples rows (n is below `row_budget
   so default minus full is the stability cost of that step.
 
     SELECTARENA_REPO=<SelectArena-dev checkout> python part0_diagnosis/06_cdpfn_full_stability.py \
-        [--seed-runs results/selectarena_runs/seed]
+        [--seed-runs results/selectarena_runs/seed_stability]
 
-Only the ``det`` runs are needed; the rest of the `seed` experiment is analysed by `03_robustness.py --seed-runs`.
+Only the ``det`` runs are needed; the rest of the `seed_stability` experiment is analysed by `03_robustness.py --seed-runs`.
 Writes ``results/part0/tables/cdpfn_full_stability.csv``.
 """
 
@@ -87,7 +87,7 @@ def table(runs: pd.DataFrame, n_boot: int = 2000, seed: int = 0) -> pd.DataFrame
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--seed-runs", type=Path, default=RUNS / "seed")
+    ap.add_argument("--seed-runs", type=Path, default=RUNS / "seed_stability")
     args = ap.parse_args()
     df = table(SS.read_runs(args.seed_runs))
     df.to_csv(TAB / "cdpfn_full_stability.csv", index=False)

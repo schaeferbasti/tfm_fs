@@ -42,6 +42,12 @@ def prepare_real(X: pd.DataFrame, y: pd.Series, method: str):
 
     cls = fs.CLASS[method]
     if cls in EXTRA_BENCHMARK_RAW_DATA_METHODS:
+        # The selectors ordinal-encode object/category columns only; a pandas ``string`` column (e.g. the SMILES
+        # column of drug_induced_autoimmunity_prediction) reached them unencoded and crashed (noise_validity_real
+        # rerun 2026-12-05).
+        str_cols = [c for c in X.columns if pd.api.types.is_string_dtype(X[c]) and X[c].dtype != object]
+        if str_cols:
+            X = X.astype({c: object for c in str_cols})
         return X, y, None
     Xp, sources = autogluon_preprocess(X=X, y=y)
     return Xp, y, sources

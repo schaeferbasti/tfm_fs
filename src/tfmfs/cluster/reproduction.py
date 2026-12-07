@@ -1,8 +1,8 @@
 """Check that the cluster jobs reproduce the published SelectArena runs (run before any large submission).
 
-* stability: ``seed`` jobs with ``condition=boot, r=0, seed=0`` must give exactly the published stability
+* stability: ``seed_stability`` jobs with ``condition=boot, r=0, seed=0`` must give exactly the published stability
   selections of repeat 0 at every budget (CD-PFN, GAMformer);
-* validity: ``r2b`` jobs with ``shape=gaussian, draw=0`` give the published validity at every budget
+* validity: ``noise_validity_real`` jobs with ``shape=gaussian, draw=0`` give the published validity at every budget
   (CD-PFN, LGBMGain, F-Test), reported as the number of budgets that match.
 
     python -m tfmfs.cluster check-reproduction --out $OUT \
@@ -67,10 +67,10 @@ def main(argv: list[str] | None = None) -> None:
 
     pub = _published(stab_csv)
     pub = pub[pub["repeat"] == 0]
-    for job in RJ.read_jobs("seed"):
+    for job in RJ.read_jobs("seed_stability"):
         if job["dataset"] in STAB_DATASETS and job["condition"] == "boot" and job["r"] == 0 and job["seed"] == 0:
             RJ.run_one(job, args.out)
-            r = json.loads((args.out / "seed" / f"{E.job_id(job)}.json").read_text())
+            r = json.loads((args.out / "seed_stability" / f"{E.job_id(job)}.json").read_text())
             for b in range(5):
                 ours, _ = _raw_topk(r, b)
                 row = pub[
@@ -86,7 +86,7 @@ def main(argv: list[str] | None = None) -> None:
 
     pub = _published(val_csv)
     pub["noise"] = pub["mode_kwargs"].map(lambda v: ast.literal_eval(v).get("noise"))
-    for job in RJ.read_jobs("r2b"):
+    for job in RJ.read_jobs("noise_validity_real"):
         if (
             job["dataset"] == VAL_DATASET
             and job["shape"] == "gaussian"
@@ -94,7 +94,7 @@ def main(argv: list[str] | None = None) -> None:
             and job["method"] in ("CD-PFN", "LGBMGain", "F-Test")
         ):
             RJ.run_one(job, args.out)
-            r = json.loads((args.out / "r2b" / f"{E.job_id(job)}.json").read_text())
+            r = json.loads((args.out / "noise_validity_real" / f"{E.job_id(job)}.json").read_text())
             orig = set(r["original_features"])
             n_match = 0
             for b in range(5):

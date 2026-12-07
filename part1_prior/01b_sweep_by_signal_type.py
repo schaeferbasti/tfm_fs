@@ -31,7 +31,7 @@ def topk(scores: dict[str, float], k: int) -> list[str]:
 
 def read(runs: Path) -> pd.DataFrame:
     rows = []
-    for path in sorted((runs / "s2a").glob("*.json")):
+    for path in sorted((runs / "width_sweep").glob("*.json")):
         r = json.loads(path.read_text())
         if r.get("status") != "ok":
             continue
@@ -52,7 +52,7 @@ def main() -> None:
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     df = read(args.runs)
-    df.to_csv(args.out / "s2a_by_signal_type.csv", index=False)
+    df.to_csv(args.out / "width_sweep_by_signal_type.csv", index=False)
 
     pd.set_option("display.width", 200)
     roles = ["linear", "sin", "quadratic", "threshold", "interaction"]
@@ -73,7 +73,7 @@ def main() -> None:
 
     # added 2026-12-02: main effects alone, so the saturated recall@8 does not hide a width effect
     main_fx = main_effects(df)
-    main_fx.to_csv(args.out / "s2a_main_effects.csv", index=False)
+    main_fx.to_csv(args.out / "width_sweep_main_effects.csv", index=False)
     print("\nMain effects only: average precision (the pair removed from the ranking), mean over datasets")
     print(main_fx.pivot_table(index=["n", "method"], columns="p", values="ap_main").round(2).to_string())
     print("\nMain effects only: rank of the worst main effect (5 = all 6 on top), median over datasets")

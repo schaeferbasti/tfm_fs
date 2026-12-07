@@ -15,8 +15,15 @@ def main() -> None:
     elif cmd == "lists":
         from tfmfs.cluster.scripts import write_lists
 
-        def run(_argv):
-            write_lists()
+        def run(argv):
+            import argparse
+
+            ap = argparse.ArgumentParser(prog="python -m tfmfs.cluster lists")
+            ap.add_argument("--ext", action="store_true", help="the extension lists (PACE / Kumo)")
+            ap.add_argument("--exp", nargs="+", help="only these experiments")
+            ap.add_argument("--force", action="store_true", help="overwrite existing (frozen) lists")
+            a = ap.parse_args(argv)
+            write_lists(ext=a.ext, only=a.exp, force=a.force)
     elif cmd == "check-reproduction":
         from tfmfs.cluster.reproduction import main as run
     else:

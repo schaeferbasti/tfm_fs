@@ -2,7 +2,7 @@
 
 | Step (plan) | Script | Status |
 |---|---|---|
-| 1. Diagnose: p x n sweep | cluster experiments `s2a`, `d2a`, `s2b`, `r2b` (`python -m tfmfs.cluster`, [README](../src/tfmfs/cluster/README.md)) → `01a_selectarena_sweep.py` (pre-registered tests) and `01b_sweep_by_signal_type.py` (exploratory); `01_sweep_pxn.py` (same sweep on CD-PFN's own prior, local) | **done** on the copula generator (2026-12-02); on CD-PFN's prior: to do |
+| 1. Diagnose: p x n sweep | cluster experiments `width_sweep`, `width_downstream`, `noise_validity`, `noise_validity_real` (`python -m tfmfs.cluster`, [README](../src/tfmfs/cluster/README.md)) → `01a_selectarena_sweep.py` (pre-registered tests) and `01b_sweep_by_signal_type.py` (exploratory); `01_sweep_pxn.py` (same sweep on CD-PFN's own prior, local) | **done** on the copula generator (2026-12-02); on CD-PFN's prior: to do |
 | 2. Build a wide, few-row prior | `priors/wide_prior.py` + `configs/*.json` | to do |
 | 3. Continue pretraining from CD-PFN | `python -m varselpfn.train --config configs/wide.json --init cd_pfn --run-dir runs/wide` | to do |
 | 4. Evaluate (synthetic / SelectArena n<p and p>512 / all SelectArena) | `04_evaluate.py` | to do |
@@ -11,7 +11,7 @@
 ## Step 1 results (2026-12-02)
 
 Pre-registered protocol: [`step1_preregistration.md`](step1_preregistration.md) (frozen 2026-11-28, not edited).
-Runs: LISIC cluster, `s2a`, `d2a`, `s2b`, `r2b` ([`tfmfs.cluster`](../src/tfmfs/cluster/README.md)).
+Runs: LISIC cluster, `width_sweep`, `width_downstream`, `noise_validity`, `noise_validity_real` ([`tfmfs.cluster`](../src/tfmfs/cluster/README.md)).
 Figures: `docs/figures/part1_step1/`.
 
 **Setup.**
@@ -22,10 +22,10 @@ Figures: `docs/figures/part1_step1/`.
 - **Grid:** p ∈ {64, …, 4,096} × n ∈ {60, 150, 300, 1,000, 5,000}, binary and regression, 10 replicates.
 - **Selectors (9):** CD-PFN, CD-PFN-full (no row subsampling or case-control), GAMformer, LGBMGain, RFImportance,
   Lasso, ElasticNet, MI, F-Test.
-- **Downstream (`d2a`):** LightGBM and TabICLv2 on 2,000 test rows.
-- **Validity (2b):** Gaussian, permuted, binary and heavy-tailed noise columns, on synthetic data (`s2b`) and
-  10 SelectArena datasets (`r2b`).
-- **Runs:** all 6,500 / 800 / 7,680 jobs ok. In `r2b`, 1,200 of 1,280 are ok (deviation 7 below). No timeouts.
+- **Downstream (`width_downstream`):** LightGBM and TabICLv2 on 2,000 test rows.
+- **Validity (2b):** Gaussian, permuted, binary and heavy-tailed noise columns, on synthetic data (`noise_validity`) and
+  10 SelectArena datasets (`noise_validity_real`).
+- **Runs:** all 6,500 / 800 / 7,680 jobs ok. In `noise_validity_real`, 1,200 of 1,280 are ok (deviation 7 below). No timeouts.
 
 ### Conclusions
 
@@ -68,7 +68,7 @@ CD-PFN-full versions of H1 (unadjusted) are also inside the ROPE: +0.038, +0.002
 
 ### Descriptive results
 
-![Recall@8 by p and n, all selectors](../docs/figures/part1_step1/fig_s2a_recall_at_8.png)
+![Recall@8 by p and n, all selectors](../docs/figures/part1_step1/fig_width_sweep_recall_at_8.png)
 
 **Recall@8, p = 64 → 512 → 4,096:**
 
@@ -94,7 +94,7 @@ CD-PFN-full versions of H1 (unadjusted) are also inside the ROPE: +0.038, +0.002
 - Lasso and F-Test miss the quadratic feature (0.21–0.33 at n ≥ 1,000). At n = 150, CD-PFN finds it 59% of the
   time, against 28% for LGBMGain.
 
-**Downstream error at k = 8, LightGBM** (`d2a_cells_*.csv`; oracle / LGBMGain / CD-PFN):
+**Downstream error at k = 8, LightGBM** (`width_downstream_cells_*.csv`; oracle / LGBMGain / CD-PFN):
 
 | n | binary 1 − AUC | regression RMSE |
 |---|---|---|
@@ -136,7 +136,7 @@ CD-PFN-full versions of H1 (unadjusted) are also inside the ROPE: +0.038, +0.002
 
 ### Weaknesses of the sweep (re-analysis 2026-12-02, exploratory)
 
-Found by re-reading the existing tables (`s2a_by_signal_type.csv`, `s2a_cells_decoy_share.csv`); no new runs.
+Found by re-reading the existing tables (`width_sweep_by_signal_type.csv`, `width_sweep_cells_decoy_share.csv`); no new runs.
 Two of them change conclusions above.
 
 **1. CD-PFN's row subsampling costs it the interaction pair as p grows.**
@@ -196,7 +196,7 @@ Two of them change conclusions above.
 - CD-PFN (default) and GAMformer ran with seed 0 only.
 
 **5. Main effects alone show no hidden width effect** (2026-12-02; `01b_sweep_by_signal_type.py`, table
-`s2a_main_effects.csv`). Average precision of the 6 main effects, with the pair removed from the ranking
+`width_sweep_main_effects.csv`). Average precision of the 6 main effects, with the pair removed from the ranking
 (1 = the 6 are ranked first), p = 64 → 512 → 4,096:
 
 | n | CD-PFN | LGBMGain | Lasso | GAMformer |
@@ -228,7 +228,7 @@ Two of them change conclusions above.
 ### Deviations from the protocol (added after the runs)
 
 Deviations 1–6 are in the protocol itself.
-- **7. `r2b` errors.** On `drug_induced_autoimmunity_prediction`, MI, F-Test, Lasso, ElasticNet and
+- **7. `noise_validity_real` errors.** On `drug_induced_autoimmunity_prediction`, MI, F-Test, Lasso, ElasticNet and
   RFImportance failed on a SMILES string column (80 jobs, not rerun). The real-data H4 tests therefore use
   9 datasets vs F-Test and MI, and 10 vs LGBMGain.
 - **8. Code location.** The protocol names paths in SelectArena's `analysis/` folder (branch

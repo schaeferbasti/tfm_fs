@@ -15,12 +15,12 @@ pass only up to the CLS row embedding. The whole model is called "full Kumo-Tabu
 | Step (plan) | Script | Status |
 |---|---|---|
 | 1. Measure variability under column permutations | `01_measure_permutations.py` (synthetic); SelectArena mode (below) | synthetic runs |
-| 2. Separate from seed / row-order randomness | same script, `--kinds column row seed`; on real data the cluster experiment `seed` (`tfmfs.cluster`, [README](../src/tfmfs/cluster/README.md): 25 seeds vs bootstraps, CD-PFN and GAMformer, 15 datasets; analysed by `part0_diagnosis/03_robustness.py --seed-runs`) | synthetic runs; local seed preview `02_seed_preview.py` done 2026-12-02 (below); `seed` cluster results not collected yet |
+| 2. Separate from seed / row-order randomness | same script, `--kinds column row seed`; on real data the cluster experiment `seed_stability` (`tfmfs.cluster`, [README](../src/tfmfs/cluster/README.md): 25 seeds vs bootstraps, CD-PFN and GAMformer, 15 datasets; analysed by `part0_diagnosis/03_robustness.py --seed-runs`) | synthetic runs; local seed preview `02_seed_preview.py` done 2026-12-02 (below); `seed_stability` cluster results not collected yet |
 | 3. Duplicates: split, random, or lost? | `03_duplicates.py` using `tfmfs.synthetic.add_duplicates` | to do |
 | 4. Permutation averaging + per-feature uncertainty | `tfmfs.selectors.PermutationEnsemble` (`last_std`) | implemented, not evaluated |
 | 5. Repeat for part 1's widened selector | rerun step 1 with its checkpoint | to do |
 | 6. Context budget: row ensemble and feature chunks for CD-PFN | (below) | idea, not started |
-| 7. Kumo CLS: what is in the CLS token, and how to improve it | (below) | designed 2026-12-04; phase 0 (code reading) done, nothing run |
+| 7. Kumo CLS: what is in the CLS token (Q1), and how to use it for selection (Q2); main line since 2026-12-07 | `03_cls_probe.py`; cluster `cls_probe` | designed 2026-12-04; phase 0 done; first experiments (E1–E3) written 2026-12-07, checked locally, not run on the cluster |
 
 ## First finding (2026-12-02): CD-PFN is column-order equivariant by design
 
@@ -48,7 +48,7 @@ Part 2 therefore needs selectors that break the symmetry:
   - CD-PFN: row subsampling and case-control chunks. GAMformer: one 2,048-row context drawn per fit.
   - This is in [part 0](../part0_diagnosis/README.md#conclusions), rows 3–4.
   - So step 2 (separate column order from seed and row-order randomness) comes before any claim about symmetry.
-    The `seed` cluster runs provide it on real data and are still to be collected.
+    The `seed_stability` cluster runs provide it on real data and are still to be collected.
 - **Next measurements:**
   - GAMformer at p > 2²⁰ / n under column permutations vs seeds;
   - TabPFN-family importances (random feature embeddings);
@@ -85,19 +85,18 @@ it is a property of TFM selectors in general, and a design choice for a better s
 
 **First steps.**
 1. C locally on the seed preview (`02_seed_preview.py`, 6 seeds per dataset): average the scores over seeds and
-   check the pair rank and the top-k stability. Later the same with the 25 seeds per real dataset of the `seed`
+   check the pair rank and the top-k stability. Later the same with the 25 seeds per real dataset of the `seed_stability`
    cluster experiment.
 2. D as a wrapper in `tfmfs.selectors`, first on copula data, then the 18 datasets on the cluster.
 
 The column-order test of GAMformer and Kumo then becomes optional, at narrow width only (p ≤ 240, no chunks or
 blocks), where the order effect is not mixed with the wrappers' seeded splits.
 
-## Kumo CLS study (design 2026-12-04; phase 0 done, nothing run)
+## Kumo CLS study (design 2026-12-04, refocused 2026-12-07; phase 0 done, first experiments ready to run)
 
-Together with Markus Herre, the author of Kumo CLS.
-
-**The general question:** what is in a TFM's CLS token, and how can we improve it, both for feature selection
-and for the TFM itself?
+Together with Markus Herre, the author of Kumo CLS. *2026-12-07:* this is now the main line of part 2 (agreed with
+Markus): **Q1, what is encoded in the CLS tokens, and Q2, how can we use it for feature selection.** Improving the
+CLS itself (phase 4) comes after.
 
 **Where Kumo CLS stands** (SelectArena-dev leaderboard artifact `main_figure.csv`, read 2026-12-04):
 
@@ -162,33 +161,136 @@ Read from NVIDIA's `sdm` at commit `98f61289` (the version SelectArena-dev uses:
   feature, the recipe (column order, signs, transform) and the bootstrap. Only the last one is wanted. This is
   the first suspect for the stability gap.
 
-### The data
+### First experiments (2026-12-07): what is in the CLS, and what it gives for selection
+
+**What makes them feasible now: reading the CLS is cheap, shuffling is not.** One encoder pass embeds every row.
+A probe, a CKA or a retention measurement needs one pass per context labelling; a shuffle score needs p + 1 passes.
+So the Q1 measurements run on every table, and the scores of Q2 that can be read off the same passes come for free.
+One cluster experiment, `cls_probe` (GPU, 280 jobs; checked locally on CPU 2026-12-07):
+
+- **Data:** the probe tables of `tfmfs.synthetic.probe`: synthetic copula tables with known truth and 3
+  semi-synthetic ones (real X, y from 8 known columns); targets a / b on the same X; 4 signal levels; p = 80, 200;
+  n = 200–4,000 context rows.
+- **Per table:** B0 (published Kumo CLS), the shuffle conditions (A1–A5), the atlas (E1) and the free scores (E2).
+- **No real data in this round** (decided 2026-12-07): without ground truth it would only give probe quality and
+  score stability, too little for its cost.
+
+**Context and query rows.** Each table has n labelled **context** rows (the table Kumo CLS would see; n is the
+difficulty knob) and **2,000 extra unlabelled query rows** from the same distribution. Query rows never carry a
+label and do not see each other or change the context, so whatever their CLS holds about y came through the
+context (phase 0). Kumo's preprocessing is fitted on the context only (sdm's tests: `fit(context).transform(query)`;
+and changing one query row changes only that row's embedding, checked 2026-12-06), so adding query rows does not
+change what Kumo does with the context. All probes are 5-fold cross-validated ridge on the query rows, so they are
+equally reliable at every n. The semi-synthetic tables take the query rows from the dataset itself: at most half
+its rows (`qsar_biodeg`, 1,054 rows: 527 context, 527 query; `polish_companies_bankruptcy`: 3,790 + 2,000;
+`superconductivity`: 4,000 + 2,000).
+
+**E1: the CLS atlas (Q1).** The same X is embedded three times, with the context labelled by the true y (`own`),
+by the other target's y on the same X (`other`: still a supervised task, with a different relevant set) and by
+permuted labels (`perm`: the null, where the labels carry no information). We care only about the supervised
+setting; the labellings measure how much the labels shape the CLS, which decides whether a Kumo CLS score
+follows relevance or the structure of X. For each labelling:
+
+| Measurement | Question | Reading |
+|---|---|---|
+| Probe of y and of the noiseless signal f, next to raw X and random ReLU features (width 1,024) | How much does the CLS know about y? | CLS > raw X: the encoder computes useful nonlinear features. CLS ≈ random features: nothing beyond a generic expansion |
+| Probe of each component of f: linear, sin, quadratic, threshold, **the product x₆·x₇** | Which kinds of signal does it make linearly readable? | The product is invisible to univariate filters; if the CLS reads it, Kumo has an advantage on interactions |
+| **Label steering:** f under `own` vs `other` vs `perm` labels; CKA between the embeddings | Is the CLS a supervised summary (shaped by the context labels) or a generic one? | f_own read better from `own` than from `other`/`perm`: supervised. CKA near 1: the labels barely change the embedding |
+| **Retention** of each x_j (R² of x_j from the CLS), by type: relevant, the other target's relevant, decoy, noise, distinctive noise | Does it keep what matters for its target, and drop the rest? | Relevant > other target's relevant under `own`, and the reverse under `other`: label-aware compression |
+| The y and f probes per layer (6 layers) | Where in the encoder does the label information enter? | Rises late: the readout tokens; early: the column stage |
+
+**E2: free scores (Q2).** Read off the same passes, scored like the selectors (recall@8, AUPRC):
+
+| Score | Definition | Extra cost |
+|---|---|---|
+| probe score (B2) | increase of the cross-fitted CLS → y probe's squared error when x_j is shuffled in the query rows only | none (uses the `qonly` passes) |
+| retention | R² of x_j from the CLS (labels `own`) | none |
+| steering | retention under `own` minus under `perm` (also minus `other`) | none |
+
+These three scores are a secondary result (decided 2026-12-07): kept because they cost nothing.
+
+**E3: the shuffle conditions (A1–A5 below).** Context vs query rows (does B0 mostly measure the row's own label?),
+plain vs conditional vs query-only shuffles, the label share under the target swap, per token and per layer. The
+plain shuffle scored on the context rows is B0's computation with paired randomness, so B0 vs `plain_ctx` is
+Kumo CLS's own randomness.
+
+**What each outcome would mean for Q2:**
+- CLS clearly above raw X and steered by the labels → read the CLS with a target-aware head: the probe score (B2).
+- Not steered (`own` ≈ `perm`) → the CLS is a generic row summary; Kumo CLS's selection power then comes from the
+  context rows' own labels (E3: context ≫ query score), and a label-free query score (B3) would be closer to
+  "structure" than to relevance.
+- The product read from the CLS but missed by the shuffle scores → a pair score (B5) is worth building.
+- The free scores as accurate as B0 → a cheaper selector without new passes (stability then on SelectArena).
+
+**Plan for the meeting with Markus (2026-12-09).**
+
+| When | What |
+|---|---|
+| now | pull this repo on calculco, `pip install -e . --no-deps` in the venv; smoke test `run --exp cls_probe --pilot 1` on a GPU node |
+| +1 h | submit `cls_probe` (280 jobs); commands in the [cluster README](../src/tfmfs/cluster/README.md#the-kumo-cls-experiment-cls_probe-gpu) |
+| +~12 h | collect; `03_cls_probe.py`; rerun failed jobs |
+| before the meeting | a one-page summary: E1 tables (probes, steering, retention, layers), E2 vs B0, E3; the questions below |
+
+Total compute about 13 GPU-hours (estimate, uncalibrated; see the cluster README), so a few A100s finish it
+overnight. If the cluster is busy, the p = 80 jobs first.
+
+**Bring to the meeting** (to decide with Markus): whether the phase 0 reading is right (own label in every
+context cell, token grouping, RoPE); what `m-herre/kumo-cls-studies` already measured; which of B2/B3/B5 to build
+first; and the pre-registration of the confirmatory run (the pilot's difficulty steps fix the grid).
+
+#### Design details
+
+**The data.**
 
 | Kind | What it is | Why |
 |---|---|---|
-| **Synthetic** | The copula tables of part 1: 8 known relevant features (3 linear, sine, quadratic, threshold, and a product pair with no marginal effect), correlated but irrelevant decoys, noise. Plus irrelevant but "distinctive" columns: high-cardinality categories, heavy-tailed and bimodal noise, an exact copy of a relevant feature | Full control. CD-PFN, LGBMGain and the filters already have results on the same tables (reuse the sweep's dataset seeds) |
-| **Semi-synthetic** | Real X from 6–10 SelectArena datasets (spread over `interaction_gain`, size and feature types), with y generated from known real columns: main effects and a pair | Known truth under real feature structure (categoricals, missing values, real correlations) |
+| **Synthetic** | The copula design of part 1: 8 known relevant features (3 linear, sine, quadratic, threshold, and a product pair with no marginal effect), correlated but irrelevant decoys, noise. Plus irrelevant but "distinctive" columns: high-cardinality categories, heavy-tailed and bimodal noise, 40% missing, an exact copy of a relevant feature | Full control |
+| **Semi-synthetic** | Real X (AutoGluon-preprocessed, as the benchmark feeds Kumo CLS) of 3 SelectArena datasets, y from 8 known numeric columns with the same roles | Known truth under real feature structure |
 
-- **Size:** p = 64 (within Kumo's pretraining range of ≤ 100 columns) and p = 200 (beyond it), both in one
-  240-column block. n from 200 to 4,000, below the 4,096-row cap. Regression and binary, which use separate
-  checkpoints.
-- **Difficulty in steps:** signal strength (including weak main effects), n, and the strength of the product
-  pair. On the copula data every good method finds the main effects (CD-PFN ranks them first at every p for
-  n ≥ 1,000), so a fixed easy setting would not separate methods.
-- **Paired comparisons:** each feature's shuffle is seeded by its name, and the recipe seed is fixed, so all
-  variants and conditions see the same randomness.
+- **Size:** p = 80 (inside Kumo's pretraining range of ≤ 100 columns) and p = 200 (beyond it), both in one
+  240-column block. n (context rows) from 200 to 4,000, below the 4,096-row cap, plus 2,000 query rows. Regression
+  and binary, which use separate checkpoints.
+- **Difficulty in steps:** `signal` (strong / medium / weak / very weak: regression noise sd 0.25–2, binary logit
+  slope 4–0.5; medium = the part 1 sweep's), n, and the product weight (`pair` 1 or 2). On the copula data every
+  good method finds the main effects (CD-PFN ranks them first at every p for n ≥ 1,000), so a fixed easy setting
+  would not separate methods.
+- **Target swap:** target a = first member of the 8 signal blocks, target b = fifth member of the *same* blocks,
+  same X. The signal f depends only on (X, target, pair), the noise also on (task, signal), so difficulty steps
+  share f exactly.
+- **Paired comparisons:** each feature's shuffle is seeded by its name and the mode, and Kumo's recipe seed is
+  fixed, so all variants, conditions and targets see the same randomness.
 
-### Phase 1: pilot, then pre-registration
+**Code** (written 2026-12-06, extended 2026-12-07):
 
-A few small runs to set the difficulty steps (no metric stuck at 0 or 1) and the number of tables per setting.
-Then a short written pre-registration: the hypotheses of A1, A3 and A4, the primary metrics, the unit of analysis
-(a table, paired comparisons), BH correction, the decision rule for B, and that the variants for SelectArena are
-chosen only from synthetic and semi-synthetic results.
+| Part | Where |
+|---|---|
+| Probe tables (+ f and its components as probe targets) | `tfmfs.synthetic.probe` |
+| Controlled scorer, labellings, atlas, probe score | `tfmfs.selectors.kumo_cls` (`shuffle_scores`, `atlas`) |
+| B0 | `tfmfs.selectarena.selectors` (published Kumo CLS, SelectArena-dev) |
+| Grid | `tfmfs.cluster.experiments.jobs_cls_probe` (frozen list `jobs_cls_probe.jsonl`) |
+| Analysis | `03_cls_probe.py` → `results/part2/cls_probe/` (`difficulty.csv` incl. the free scores; A1, A3, A4, A5; `e1_atlas`, `e1_layers`, `e1_cka`, `e1_retention`) |
 
-### Phase 2, question 1: what is in the CLS token?
+**Deviations from the 2026-12-04 design:** p = 80 instead of 64 (the 9 distinctive columns need room in the noise
+blocks); target b swaps *within* the signal blocks (at p = 80 there are no 8 further blocks), so a and b are
+correlated proxies of each other (latent ρ = 0.6), which makes A1 and the steering test harder, not easier; the
+random-feature baseline uses ReLU features (a linear projection would add nothing over ridge on raw X); TabICL is
+not in the first experiments; the pre-registration comes after these exploratory runs, not before. Changes of
+2026-12-07: the atlas and the free scores were added; the context is the whole table of n rows and the query rows
+are 2,000 extra rows (before: half of the n rows each, which halved the context and gave only 100 query rows at
+n = 200), so the `full` mode, which separated the halved context from the scoring method, was dropped; the
+real-data experiment was dropped.
 
-Run on Kumo and, for comparison, on TabICL, which also compresses each row into CLS tokens (and which PACE
-already loads). If both agree, the finding is about TFMs, not only about Kumo.
+**Local checks (CPU, Kumo large).** 2026-12-06: a pass at 200 rows takes about 1 s; repeated passes are identical;
+changing one query row changes only that row's embedding; the per-layer readout tokens are (6, R, 4, 256).
+2026-12-07, the final design end to end on CPU (runner, then `03_cls_probe.py`): two synthetic tables (p = 80,
+n = 200 context + 300 query rows, targets a and b; about 5 min each) and one semi-synthetic `qsar_biodeg` table
+(528 context + 527 query rows; about 3 min). All ok; every analysis table is written. Too few tables for any result.
+
+### The shuffle experiments A1–A6 (Q1, from the 2026-12-04 design)
+
+A1–A5 run in `cls_probe` (E3 above; A4 is now part of the atlas E1). A6 and the comparison with TabICL, which also
+compresses each row into CLS tokens (and which PACE already loads), come after the first results. If Kumo and
+TabICL agree, the finding is about TFMs, not only about Kumo.
 
 | | Experiment | What it tells us |
 |---|---|---|
@@ -199,9 +301,10 @@ already loads). If both agree, the finding is about TFMs, not only about Kumo.
 | **A5** | **Per token and per layer:** the 4 readout tokens separately, and the readout tokens after each of the 6 layers | Whether one token carries the label information, and where in the encoder relevance appears |
 | **A6** | **Column order:** reruns with permuted columns, everything else fixed; does a feature's score depend on which columns share its tokens (c, c+1, c+3) and on its position (RoPE)? | The original symmetry question of part 2, with two known mechanisms |
 
-A1, A2, A3 and A4 come first.
+### Q2: a better CLS selector (variants B0–B6)
 
-### Phase 3, question 2: a better CLS selector
+B2 (probe score) is computed for free in the first experiments (E2), and B3 (label-free) is the `qonly` / query-row
+score of E3; the others need their own passes.
 
 | | Variant | Targets | Matched baseline |
 |---|---|---|---|
@@ -213,7 +316,13 @@ A1, A2, A3 and A4 come first.
 | B5 | **Pair score:** score(j, k) − score(j) − score(k) among the top m features | Performance on interactions | Pair scores without Kumo (raw X or LightGBM) |
 | B6 | **Group shuffle:** shuffle correlated features together | Decoys, validity | B0 |
 
-Which variants are built depends on phase 2:
+*First evidence for B1 (2026-12-06, [part 0, check 1a](../part0_diagnosis/README.md#check-1a-seed-only-vs-bootstrap-stability-done-2026-12-06)):*
+on 15 real datasets, 84% of Kumo CLS's bootstrap instability is its own seed (S_seed 0.64, S_boot 0.59).
+Averaging the scores of 5 seeds raises bootstrap stability from 0.59 to 0.69 (significant on 10 of 15 datasets):
+LGBMGain's level, still 0.08 below F-Test. What the seed averages over is all of Kumo's randomness at once (row
+subsample, blocks, shuffles, recipe), so B1 should still separate the sources; the accuracy cost is unmeasured.
+
+Which variants are built depends on the first experiments (see also "What each outcome would mean" above):
 - If the score barely follows the target (A1), B2 is the main route.
 - If the own label dominates the score (A2), B3.
 - If the pair is invisible (A3), B5 is dropped.
@@ -232,7 +341,7 @@ Which variants are built depends on phase 2:
 
 ### Phase 4 (later, open): improving the CLS token itself
 
-Phases 2–3 change only how the CLS is read. If they show what the CLS lacks for feature selection (for example
+Q1 and Q2 change only how the CLS is read. If they show what the CLS lacks for feature selection (for example
 label-relevant compression, or interactions), the next step is to change the encoder:
 - fine-tune or continue pretraining Kumo's encoder with an auxiliary objective on the CLS, for example that its
   shuffle sensitivity matches the known relevant features of synthetic tables (as CD-PFN learns it), using the
@@ -241,19 +350,13 @@ label-relevant compression, or interactions), the next step is to change the enc
   features may predict better too.
 
 **Risk:** Kumo's training recipe and prior generators are not released (as of the survey record), so continued
-pretraining would rely on our own prior and the `sdm` modules. Decide after phase 3.
+pretraining would rely on our own prior and the `sdm` modules. Decide after Q2.
 
 ### Cost
 
-One score costs (p + 1) encoder passes per shuffle and estimator: 65 at p = 64. B1 multiplies this by the
-number of estimators and shuffles, pair scores by about m² (256 for m = 16). Probes are cheap. One synthetic
-table takes minutes on a GPU; SelectArena scale runs on the cluster GPU last.
-
-### Open, to settle with Markus
-
-- What `m-herre/kumo-cls-studies` already measured; A1, A4 or B1 may exist.
-- Whether the phase 0 reading matches his understanding (own label in context cells, token grouping, RoPE).
-- The pre-registration (phase 1).
+One shuffle score costs (p + 1) encoder passes per shuffle and estimator: 81 at p = 80. B1 multiplies this by
+the number of estimators and shuffles, pair scores by about m² (256 for m = 16). The atlas costs one pass per
+context labelling, and its probes are CPU ridge fits. SelectArena scale runs on the cluster GPU last.
 
 ## Seed preview (2026-12-02): what CD-PFN's seed changes
 
@@ -281,7 +384,7 @@ every difference comes from which rows are kept. One dataset per setting: a prev
 the strong features. It barely changes which relevant features are found, so it costs little downstream, but it
 does make stability metrics look bad at large k. Averaging scores over seeds, or using all rows (CD-PFN-full),
 should remove most of it. On real data with weaker signals more features are borderline, so the effect on
-relevant features may be larger there; the `seed` cluster experiment measures that.
+relevant features may be larger there; the `seed_stability` cluster experiment measures that.
 
 ## On SelectArena
 

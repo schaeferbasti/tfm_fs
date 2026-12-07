@@ -4,7 +4,7 @@ CD-PFN's seed only drives the wrapper's row subsampling (``max_rows='auto'``, `v
 case-control sets; the network is deterministic. This runs default CD-PFN with several seeds on copula datasets
 (`tfmfs.synthetic.copula`, the part 1 sweep generator) where it subsamples, and compares the selections: top-k
 overlap across seeds and the rank of each relevant feature (by role) per seed. A cheap local stand-in for the
-`seed` cluster experiment, on synthetic data with known S*.
+`seed_stability` cluster experiment, on synthetic data with known S*.
 
 Two steps, because varselpfn lives in a different environment than the analysis:
 

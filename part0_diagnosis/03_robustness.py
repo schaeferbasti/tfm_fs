@@ -1,10 +1,10 @@
 """Part 0, step 3: robustness checks of the diagnosis. Tables and figures for part0_diagnosis/README.md.
 
     SELECTARENA_REPO=<SelectArena checkout> python part0_diagnosis/03_robustness.py      # 1b and 1c
-    ... python part0_diagnosis/03_robustness.py --seed-runs results/selectarena_runs/seed       # also 1a
+    ... python part0_diagnosis/03_robustness.py --seed-runs results/selectarena_runs/seed_stability       # also 1a
 
 Needs the tables of 01_weaknesses.py and 02_interaction_proxies.py (results/part0/tables). 1a's fits are the
-``seed`` cluster experiment (``python -m tfmfs.cluster``); 1d is code reading (see the README).
+``seed_stability`` cluster experiment (``python -m tfmfs.cluster``); 1d is code reading (see the README).
 """
 
 from __future__ import annotations
@@ -195,7 +195,13 @@ def interaction_regime_low_p(mf: pd.DataFrame, interaction_cols: dict[str, str],
 def fig_seed(st: pd.DataFrame, path: Path) -> None:
     """Per dataset: Nogueira stability across seeds, bootstraps (seed 0), bootstraps with 5-seed averaging and
     bootstraps with the deterministic variant."""
-    fig, axes = plt.subplots(1, 2, figsize=(13, 0.32 * st["dataset"].nunique() + 2), sharey=True)
+    methods = [m for m in ("CD-PFN", "GAMformer", "Kumo-CLS-Markus", "PACE-SIS", "PACE-DC", "PACE-HSIC") if m in set(st["method"])]
+    ncol = min(3, len(methods))
+    nrow = -(-len(methods) // ncol)
+    fig, axes = plt.subplots(
+        nrow, ncol, figsize=(6.5 * ncol, nrow * (0.32 * st["dataset"].nunique() + 2)), sharey=True, squeeze=False
+    )
+    axes = axes.ravel()
     marks = {
         "S_seed": ("seeds only", "#6250d6", "o"),
         "S_boot": ("bootstrap, seed 0", "#eb6834", "s"),
@@ -203,7 +209,7 @@ def fig_seed(st: pd.DataFrame, path: Path) -> None:
         "S_det": ("bootstrap, deterministic", "#1f9e89", "D"),
     }
     order = st.groupby("dataset")["n"].max().sort_values().index.tolist()
-    for ax, method in zip(axes, ("CD-PFN", "GAMformer")):
+    for ax, method in zip(axes, methods):
         g = st[st["method"] == method].set_index("dataset").reindex(order)
         for col, (lab, c, m) in marks.items():
             ax.scatter(g[col], range(len(order)), color=c, marker=m, s=30, label=lab, zorder=3)
@@ -212,10 +218,12 @@ def fig_seed(st: pd.DataFrame, path: Path) -> None:
         ):
             ax.plot([lo, hi], [i, i], color="#ccc", lw=1, zorder=1)
         ax.set_yticks(range(len(order)))
-        ax.set_yticklabels([f"{d} (n={int(n)})" for d, n in zip(order, g["n"])], fontsize=7)
+        ax.set_yticklabels([f"{d} (n={int(n)})" for d, n in zip(order, st.groupby("dataset")["n"].max().reindex(order))], fontsize=7)
         ax.set_xlabel("Nogueira stability (mean over budgets)")
-        ax.set_title(method)
+        ax.set_title(method if method in ("CD-PFN", "GAMformer") else f"{method} (exploratory)")
         ax.set_xlim(0, 1.02)
+    for ax in axes[len(methods):]:
+        ax.set_visible(False)
     axes[0].legend(fontsize=7, loc="lower left")
     fig.tight_layout()
     fig.savefig(path, dpi=150)

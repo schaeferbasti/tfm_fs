@@ -1,0 +1,280 @@
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 4000, "n_query": 2000, "task": "binary", "signal": "strong", "pair": 1.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 4000, "n_query": 2000, "task": "binary", "signal": "strong", "pair": 1.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 4000, "n_query": 2000, "task": "binary", "signal": "strong", "pair": 1.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 4000, "n_query": 2000, "task": "binary", "signal": "strong", "pair": 1.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 4000, "n_query": 2000, "task": "binary", "signal": "medium", "pair": 1.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 4000, "n_query": 2000, "task": "binary", "signal": "medium", "pair": 1.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 4000, "n_query": 2000, "task": "binary", "signal": "medium", "pair": 1.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 4000, "n_query": 2000, "task": "binary", "signal": "medium", "pair": 1.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 4000, "n_query": 2000, "task": "binary", "signal": "weak", "pair": 1.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 4000, "n_query": 2000, "task": "binary", "signal": "weak", "pair": 1.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 4000, "n_query": 2000, "task": "binary", "signal": "weak", "pair": 1.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 4000, "n_query": 2000, "task": "binary", "signal": "weak", "pair": 1.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 4000, "n_query": 2000, "task": "binary", "signal": "very_weak", "pair": 1.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 4000, "n_query": 2000, "task": "binary", "signal": "very_weak", "pair": 1.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 4000, "n_query": 2000, "task": "binary", "signal": "very_weak", "pair": 1.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 4000, "n_query": 2000, "task": "binary", "signal": "very_weak", "pair": 1.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 4000, "n_query": 2000, "task": "regression", "signal": "strong", "pair": 1.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 4000, "n_query": 2000, "task": "regression", "signal": "strong", "pair": 1.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 4000, "n_query": 2000, "task": "regression", "signal": "strong", "pair": 1.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 4000, "n_query": 2000, "task": "regression", "signal": "strong", "pair": 1.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 4000, "n_query": 2000, "task": "regression", "signal": "medium", "pair": 1.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 4000, "n_query": 2000, "task": "regression", "signal": "medium", "pair": 1.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 4000, "n_query": 2000, "task": "regression", "signal": "medium", "pair": 1.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 4000, "n_query": 2000, "task": "regression", "signal": "medium", "pair": 1.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 4000, "n_query": 2000, "task": "regression", "signal": "weak", "pair": 1.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 4000, "n_query": 2000, "task": "regression", "signal": "weak", "pair": 1.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 4000, "n_query": 2000, "task": "regression", "signal": "weak", "pair": 1.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 4000, "n_query": 2000, "task": "regression", "signal": "weak", "pair": 1.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 4000, "n_query": 2000, "task": "regression", "signal": "very_weak", "pair": 1.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 4000, "n_query": 2000, "task": "regression", "signal": "very_weak", "pair": 1.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 4000, "n_query": 2000, "task": "regression", "signal": "very_weak", "pair": 1.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 4000, "n_query": 2000, "task": "regression", "signal": "very_weak", "pair": 1.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 1000, "n_query": 2000, "task": "binary", "signal": "strong", "pair": 1.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 1000, "n_query": 2000, "task": "binary", "signal": "strong", "pair": 1.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 1000, "n_query": 2000, "task": "binary", "signal": "strong", "pair": 1.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 1000, "n_query": 2000, "task": "binary", "signal": "strong", "pair": 1.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 1000, "n_query": 2000, "task": "binary", "signal": "medium", "pair": 1.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 1000, "n_query": 2000, "task": "binary", "signal": "medium", "pair": 1.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 1000, "n_query": 2000, "task": "binary", "signal": "medium", "pair": 1.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 1000, "n_query": 2000, "task": "binary", "signal": "medium", "pair": 1.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 1000, "n_query": 2000, "task": "binary", "signal": "weak", "pair": 1.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 1000, "n_query": 2000, "task": "binary", "signal": "weak", "pair": 1.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 1000, "n_query": 2000, "task": "binary", "signal": "weak", "pair": 1.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 1000, "n_query": 2000, "task": "binary", "signal": "weak", "pair": 1.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 1000, "n_query": 2000, "task": "binary", "signal": "very_weak", "pair": 1.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 1000, "n_query": 2000, "task": "binary", "signal": "very_weak", "pair": 1.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 1000, "n_query": 2000, "task": "binary", "signal": "very_weak", "pair": 1.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 1000, "n_query": 2000, "task": "binary", "signal": "very_weak", "pair": 1.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 1000, "n_query": 2000, "task": "regression", "signal": "strong", "pair": 1.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 1000, "n_query": 2000, "task": "regression", "signal": "strong", "pair": 1.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 1000, "n_query": 2000, "task": "regression", "signal": "strong", "pair": 1.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 1000, "n_query": 2000, "task": "regression", "signal": "strong", "pair": 1.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 1000, "n_query": 2000, "task": "regression", "signal": "medium", "pair": 1.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 1000, "n_query": 2000, "task": "regression", "signal": "medium", "pair": 1.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 1000, "n_query": 2000, "task": "regression", "signal": "medium", "pair": 1.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 1000, "n_query": 2000, "task": "regression", "signal": "medium", "pair": 1.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 1000, "n_query": 2000, "task": "regression", "signal": "weak", "pair": 1.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 1000, "n_query": 2000, "task": "regression", "signal": "weak", "pair": 1.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 1000, "n_query": 2000, "task": "regression", "signal": "weak", "pair": 1.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 1000, "n_query": 2000, "task": "regression", "signal": "weak", "pair": 1.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 1000, "n_query": 2000, "task": "regression", "signal": "very_weak", "pair": 1.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 1000, "n_query": 2000, "task": "regression", "signal": "very_weak", "pair": 1.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 1000, "n_query": 2000, "task": "regression", "signal": "very_weak", "pair": 1.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 1000, "n_query": 2000, "task": "regression", "signal": "very_weak", "pair": 1.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 200, "n_query": 2000, "task": "binary", "signal": "strong", "pair": 1.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 200, "n_query": 2000, "task": "binary", "signal": "strong", "pair": 1.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 200, "n_query": 2000, "task": "binary", "signal": "strong", "pair": 1.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 200, "n_query": 2000, "task": "binary", "signal": "strong", "pair": 1.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 200, "n_query": 2000, "task": "binary", "signal": "medium", "pair": 1.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 200, "n_query": 2000, "task": "binary", "signal": "medium", "pair": 1.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 200, "n_query": 2000, "task": "binary", "signal": "medium", "pair": 1.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 200, "n_query": 2000, "task": "binary", "signal": "medium", "pair": 1.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 200, "n_query": 2000, "task": "binary", "signal": "weak", "pair": 1.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 200, "n_query": 2000, "task": "binary", "signal": "weak", "pair": 1.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 200, "n_query": 2000, "task": "binary", "signal": "weak", "pair": 1.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 200, "n_query": 2000, "task": "binary", "signal": "weak", "pair": 1.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 200, "n_query": 2000, "task": "binary", "signal": "very_weak", "pair": 1.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 200, "n_query": 2000, "task": "binary", "signal": "very_weak", "pair": 1.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 200, "n_query": 2000, "task": "binary", "signal": "very_weak", "pair": 1.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 200, "n_query": 2000, "task": "binary", "signal": "very_weak", "pair": 1.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 200, "n_query": 2000, "task": "regression", "signal": "strong", "pair": 1.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 200, "n_query": 2000, "task": "regression", "signal": "strong", "pair": 1.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 200, "n_query": 2000, "task": "regression", "signal": "strong", "pair": 1.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 200, "n_query": 2000, "task": "regression", "signal": "strong", "pair": 1.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 200, "n_query": 2000, "task": "regression", "signal": "medium", "pair": 1.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 200, "n_query": 2000, "task": "regression", "signal": "medium", "pair": 1.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 200, "n_query": 2000, "task": "regression", "signal": "medium", "pair": 1.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 200, "n_query": 2000, "task": "regression", "signal": "medium", "pair": 1.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 200, "n_query": 2000, "task": "regression", "signal": "weak", "pair": 1.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 200, "n_query": 2000, "task": "regression", "signal": "weak", "pair": 1.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 200, "n_query": 2000, "task": "regression", "signal": "weak", "pair": 1.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 200, "n_query": 2000, "task": "regression", "signal": "weak", "pair": 1.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 200, "n_query": 2000, "task": "regression", "signal": "very_weak", "pair": 1.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 200, "n_query": 2000, "task": "regression", "signal": "very_weak", "pair": 1.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 200, "n_query": 2000, "task": "regression", "signal": "very_weak", "pair": 1.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 200, "n": 200, "n_query": 2000, "task": "regression", "signal": "very_weak", "pair": 1.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "superconductivity", "task_id": "UserTask|8467603651|superconductivity/019d9d3f-ccf7-70ad-883e-ab3e48e259fa", "p": 82, "n": 4000, "n_query": 2000, "task": "binary", "signal": "strong", "pair": 1.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "superconductivity", "task_id": "UserTask|8467603651|superconductivity/019d9d3f-ccf7-70ad-883e-ab3e48e259fa", "p": 82, "n": 4000, "n_query": 2000, "task": "binary", "signal": "strong", "pair": 1.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "superconductivity", "task_id": "UserTask|8467603651|superconductivity/019d9d3f-ccf7-70ad-883e-ab3e48e259fa", "p": 82, "n": 4000, "n_query": 2000, "task": "binary", "signal": "strong", "pair": 1.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "superconductivity", "task_id": "UserTask|8467603651|superconductivity/019d9d3f-ccf7-70ad-883e-ab3e48e259fa", "p": 82, "n": 4000, "n_query": 2000, "task": "binary", "signal": "strong", "pair": 1.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "superconductivity", "task_id": "UserTask|8467603651|superconductivity/019d9d3f-ccf7-70ad-883e-ab3e48e259fa", "p": 82, "n": 4000, "n_query": 2000, "task": "binary", "signal": "medium", "pair": 1.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "superconductivity", "task_id": "UserTask|8467603651|superconductivity/019d9d3f-ccf7-70ad-883e-ab3e48e259fa", "p": 82, "n": 4000, "n_query": 2000, "task": "binary", "signal": "medium", "pair": 1.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "superconductivity", "task_id": "UserTask|8467603651|superconductivity/019d9d3f-ccf7-70ad-883e-ab3e48e259fa", "p": 82, "n": 4000, "n_query": 2000, "task": "binary", "signal": "medium", "pair": 1.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "superconductivity", "task_id": "UserTask|8467603651|superconductivity/019d9d3f-ccf7-70ad-883e-ab3e48e259fa", "p": 82, "n": 4000, "n_query": 2000, "task": "binary", "signal": "medium", "pair": 1.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "superconductivity", "task_id": "UserTask|8467603651|superconductivity/019d9d3f-ccf7-70ad-883e-ab3e48e259fa", "p": 82, "n": 4000, "n_query": 2000, "task": "binary", "signal": "weak", "pair": 1.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "superconductivity", "task_id": "UserTask|8467603651|superconductivity/019d9d3f-ccf7-70ad-883e-ab3e48e259fa", "p": 82, "n": 4000, "n_query": 2000, "task": "binary", "signal": "weak", "pair": 1.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "superconductivity", "task_id": "UserTask|8467603651|superconductivity/019d9d3f-ccf7-70ad-883e-ab3e48e259fa", "p": 82, "n": 4000, "n_query": 2000, "task": "binary", "signal": "weak", "pair": 1.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "superconductivity", "task_id": "UserTask|8467603651|superconductivity/019d9d3f-ccf7-70ad-883e-ab3e48e259fa", "p": 82, "n": 4000, "n_query": 2000, "task": "binary", "signal": "weak", "pair": 1.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "superconductivity", "task_id": "UserTask|8467603651|superconductivity/019d9d3f-ccf7-70ad-883e-ab3e48e259fa", "p": 82, "n": 4000, "n_query": 2000, "task": "regression", "signal": "strong", "pair": 1.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "superconductivity", "task_id": "UserTask|8467603651|superconductivity/019d9d3f-ccf7-70ad-883e-ab3e48e259fa", "p": 82, "n": 4000, "n_query": 2000, "task": "regression", "signal": "strong", "pair": 1.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "superconductivity", "task_id": "UserTask|8467603651|superconductivity/019d9d3f-ccf7-70ad-883e-ab3e48e259fa", "p": 82, "n": 4000, "n_query": 2000, "task": "regression", "signal": "strong", "pair": 1.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "superconductivity", "task_id": "UserTask|8467603651|superconductivity/019d9d3f-ccf7-70ad-883e-ab3e48e259fa", "p": 82, "n": 4000, "n_query": 2000, "task": "regression", "signal": "strong", "pair": 1.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "superconductivity", "task_id": "UserTask|8467603651|superconductivity/019d9d3f-ccf7-70ad-883e-ab3e48e259fa", "p": 82, "n": 4000, "n_query": 2000, "task": "regression", "signal": "medium", "pair": 1.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "superconductivity", "task_id": "UserTask|8467603651|superconductivity/019d9d3f-ccf7-70ad-883e-ab3e48e259fa", "p": 82, "n": 4000, "n_query": 2000, "task": "regression", "signal": "medium", "pair": 1.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "superconductivity", "task_id": "UserTask|8467603651|superconductivity/019d9d3f-ccf7-70ad-883e-ab3e48e259fa", "p": 82, "n": 4000, "n_query": 2000, "task": "regression", "signal": "medium", "pair": 1.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "superconductivity", "task_id": "UserTask|8467603651|superconductivity/019d9d3f-ccf7-70ad-883e-ab3e48e259fa", "p": 82, "n": 4000, "n_query": 2000, "task": "regression", "signal": "medium", "pair": 1.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "superconductivity", "task_id": "UserTask|8467603651|superconductivity/019d9d3f-ccf7-70ad-883e-ab3e48e259fa", "p": 82, "n": 4000, "n_query": 2000, "task": "regression", "signal": "weak", "pair": 1.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "superconductivity", "task_id": "UserTask|8467603651|superconductivity/019d9d3f-ccf7-70ad-883e-ab3e48e259fa", "p": 82, "n": 4000, "n_query": 2000, "task": "regression", "signal": "weak", "pair": 1.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "superconductivity", "task_id": "UserTask|8467603651|superconductivity/019d9d3f-ccf7-70ad-883e-ab3e48e259fa", "p": 82, "n": 4000, "n_query": 2000, "task": "regression", "signal": "weak", "pair": 1.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "superconductivity", "task_id": "UserTask|8467603651|superconductivity/019d9d3f-ccf7-70ad-883e-ab3e48e259fa", "p": 82, "n": 4000, "n_query": 2000, "task": "regression", "signal": "weak", "pair": 1.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 4000, "n_query": 2000, "task": "binary", "signal": "strong", "pair": 1.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 4000, "n_query": 2000, "task": "binary", "signal": "strong", "pair": 1.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 4000, "n_query": 2000, "task": "binary", "signal": "strong", "pair": 1.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 4000, "n_query": 2000, "task": "binary", "signal": "strong", "pair": 1.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 4000, "n_query": 2000, "task": "binary", "signal": "medium", "pair": 1.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 4000, "n_query": 2000, "task": "binary", "signal": "medium", "pair": 1.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 4000, "n_query": 2000, "task": "binary", "signal": "medium", "pair": 1.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 4000, "n_query": 2000, "task": "binary", "signal": "medium", "pair": 1.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 4000, "n_query": 2000, "task": "binary", "signal": "weak", "pair": 1.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 4000, "n_query": 2000, "task": "binary", "signal": "weak", "pair": 1.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 4000, "n_query": 2000, "task": "binary", "signal": "weak", "pair": 1.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 4000, "n_query": 2000, "task": "binary", "signal": "weak", "pair": 1.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 4000, "n_query": 2000, "task": "binary", "signal": "very_weak", "pair": 1.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 4000, "n_query": 2000, "task": "binary", "signal": "very_weak", "pair": 1.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 4000, "n_query": 2000, "task": "binary", "signal": "very_weak", "pair": 1.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 4000, "n_query": 2000, "task": "binary", "signal": "very_weak", "pair": 1.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 4000, "n_query": 2000, "task": "regression", "signal": "strong", "pair": 1.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 4000, "n_query": 2000, "task": "regression", "signal": "strong", "pair": 1.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 4000, "n_query": 2000, "task": "regression", "signal": "strong", "pair": 1.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 4000, "n_query": 2000, "task": "regression", "signal": "strong", "pair": 1.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 4000, "n_query": 2000, "task": "regression", "signal": "medium", "pair": 1.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 4000, "n_query": 2000, "task": "regression", "signal": "medium", "pair": 1.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 4000, "n_query": 2000, "task": "regression", "signal": "medium", "pair": 1.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 4000, "n_query": 2000, "task": "regression", "signal": "medium", "pair": 1.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 4000, "n_query": 2000, "task": "regression", "signal": "weak", "pair": 1.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 4000, "n_query": 2000, "task": "regression", "signal": "weak", "pair": 1.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 4000, "n_query": 2000, "task": "regression", "signal": "weak", "pair": 1.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 4000, "n_query": 2000, "task": "regression", "signal": "weak", "pair": 1.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 4000, "n_query": 2000, "task": "regression", "signal": "very_weak", "pair": 1.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 4000, "n_query": 2000, "task": "regression", "signal": "very_weak", "pair": 1.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 4000, "n_query": 2000, "task": "regression", "signal": "very_weak", "pair": 1.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 4000, "n_query": 2000, "task": "regression", "signal": "very_weak", "pair": 1.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 4000, "n_query": 2000, "task": "binary", "signal": "medium", "pair": 2.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 4000, "n_query": 2000, "task": "binary", "signal": "medium", "pair": 2.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 4000, "n_query": 2000, "task": "binary", "signal": "medium", "pair": 2.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 4000, "n_query": 2000, "task": "binary", "signal": "medium", "pair": 2.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 4000, "n_query": 2000, "task": "regression", "signal": "medium", "pair": 2.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 4000, "n_query": 2000, "task": "regression", "signal": "medium", "pair": 2.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 4000, "n_query": 2000, "task": "regression", "signal": "medium", "pair": 2.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 4000, "n_query": 2000, "task": "regression", "signal": "medium", "pair": 2.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "polish_companies_bankruptcy", "task_id": "UserTask|1087039797|polish_companies_bankruptcy/019d9d2a-a55b-7465-b41d-7a7c3cc16d13", "p": 64, "n": 4000, "n_query": 2000, "task": "binary", "signal": "strong", "pair": 1.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "polish_companies_bankruptcy", "task_id": "UserTask|1087039797|polish_companies_bankruptcy/019d9d2a-a55b-7465-b41d-7a7c3cc16d13", "p": 64, "n": 4000, "n_query": 2000, "task": "binary", "signal": "strong", "pair": 1.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "polish_companies_bankruptcy", "task_id": "UserTask|1087039797|polish_companies_bankruptcy/019d9d2a-a55b-7465-b41d-7a7c3cc16d13", "p": 64, "n": 4000, "n_query": 2000, "task": "binary", "signal": "strong", "pair": 1.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "polish_companies_bankruptcy", "task_id": "UserTask|1087039797|polish_companies_bankruptcy/019d9d2a-a55b-7465-b41d-7a7c3cc16d13", "p": 64, "n": 4000, "n_query": 2000, "task": "binary", "signal": "strong", "pair": 1.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "polish_companies_bankruptcy", "task_id": "UserTask|1087039797|polish_companies_bankruptcy/019d9d2a-a55b-7465-b41d-7a7c3cc16d13", "p": 64, "n": 4000, "n_query": 2000, "task": "binary", "signal": "medium", "pair": 1.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "polish_companies_bankruptcy", "task_id": "UserTask|1087039797|polish_companies_bankruptcy/019d9d2a-a55b-7465-b41d-7a7c3cc16d13", "p": 64, "n": 4000, "n_query": 2000, "task": "binary", "signal": "medium", "pair": 1.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "polish_companies_bankruptcy", "task_id": "UserTask|1087039797|polish_companies_bankruptcy/019d9d2a-a55b-7465-b41d-7a7c3cc16d13", "p": 64, "n": 4000, "n_query": 2000, "task": "binary", "signal": "medium", "pair": 1.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "polish_companies_bankruptcy", "task_id": "UserTask|1087039797|polish_companies_bankruptcy/019d9d2a-a55b-7465-b41d-7a7c3cc16d13", "p": 64, "n": 4000, "n_query": 2000, "task": "binary", "signal": "medium", "pair": 1.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "polish_companies_bankruptcy", "task_id": "UserTask|1087039797|polish_companies_bankruptcy/019d9d2a-a55b-7465-b41d-7a7c3cc16d13", "p": 64, "n": 4000, "n_query": 2000, "task": "binary", "signal": "weak", "pair": 1.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "polish_companies_bankruptcy", "task_id": "UserTask|1087039797|polish_companies_bankruptcy/019d9d2a-a55b-7465-b41d-7a7c3cc16d13", "p": 64, "n": 4000, "n_query": 2000, "task": "binary", "signal": "weak", "pair": 1.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "polish_companies_bankruptcy", "task_id": "UserTask|1087039797|polish_companies_bankruptcy/019d9d2a-a55b-7465-b41d-7a7c3cc16d13", "p": 64, "n": 4000, "n_query": 2000, "task": "binary", "signal": "weak", "pair": 1.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "polish_companies_bankruptcy", "task_id": "UserTask|1087039797|polish_companies_bankruptcy/019d9d2a-a55b-7465-b41d-7a7c3cc16d13", "p": 64, "n": 4000, "n_query": 2000, "task": "binary", "signal": "weak", "pair": 1.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "polish_companies_bankruptcy", "task_id": "UserTask|1087039797|polish_companies_bankruptcy/019d9d2a-a55b-7465-b41d-7a7c3cc16d13", "p": 64, "n": 4000, "n_query": 2000, "task": "regression", "signal": "strong", "pair": 1.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "polish_companies_bankruptcy", "task_id": "UserTask|1087039797|polish_companies_bankruptcy/019d9d2a-a55b-7465-b41d-7a7c3cc16d13", "p": 64, "n": 4000, "n_query": 2000, "task": "regression", "signal": "strong", "pair": 1.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "polish_companies_bankruptcy", "task_id": "UserTask|1087039797|polish_companies_bankruptcy/019d9d2a-a55b-7465-b41d-7a7c3cc16d13", "p": 64, "n": 4000, "n_query": 2000, "task": "regression", "signal": "strong", "pair": 1.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "polish_companies_bankruptcy", "task_id": "UserTask|1087039797|polish_companies_bankruptcy/019d9d2a-a55b-7465-b41d-7a7c3cc16d13", "p": 64, "n": 4000, "n_query": 2000, "task": "regression", "signal": "strong", "pair": 1.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "polish_companies_bankruptcy", "task_id": "UserTask|1087039797|polish_companies_bankruptcy/019d9d2a-a55b-7465-b41d-7a7c3cc16d13", "p": 64, "n": 4000, "n_query": 2000, "task": "regression", "signal": "medium", "pair": 1.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "polish_companies_bankruptcy", "task_id": "UserTask|1087039797|polish_companies_bankruptcy/019d9d2a-a55b-7465-b41d-7a7c3cc16d13", "p": 64, "n": 4000, "n_query": 2000, "task": "regression", "signal": "medium", "pair": 1.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "polish_companies_bankruptcy", "task_id": "UserTask|1087039797|polish_companies_bankruptcy/019d9d2a-a55b-7465-b41d-7a7c3cc16d13", "p": 64, "n": 4000, "n_query": 2000, "task": "regression", "signal": "medium", "pair": 1.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "polish_companies_bankruptcy", "task_id": "UserTask|1087039797|polish_companies_bankruptcy/019d9d2a-a55b-7465-b41d-7a7c3cc16d13", "p": 64, "n": 4000, "n_query": 2000, "task": "regression", "signal": "medium", "pair": 1.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "polish_companies_bankruptcy", "task_id": "UserTask|1087039797|polish_companies_bankruptcy/019d9d2a-a55b-7465-b41d-7a7c3cc16d13", "p": 64, "n": 4000, "n_query": 2000, "task": "regression", "signal": "weak", "pair": 1.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "polish_companies_bankruptcy", "task_id": "UserTask|1087039797|polish_companies_bankruptcy/019d9d2a-a55b-7465-b41d-7a7c3cc16d13", "p": 64, "n": 4000, "n_query": 2000, "task": "regression", "signal": "weak", "pair": 1.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "polish_companies_bankruptcy", "task_id": "UserTask|1087039797|polish_companies_bankruptcy/019d9d2a-a55b-7465-b41d-7a7c3cc16d13", "p": 64, "n": 4000, "n_query": 2000, "task": "regression", "signal": "weak", "pair": 1.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "polish_companies_bankruptcy", "task_id": "UserTask|1087039797|polish_companies_bankruptcy/019d9d2a-a55b-7465-b41d-7a7c3cc16d13", "p": 64, "n": 4000, "n_query": 2000, "task": "regression", "signal": "weak", "pair": 1.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 1000, "n_query": 2000, "task": "binary", "signal": "strong", "pair": 1.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 1000, "n_query": 2000, "task": "binary", "signal": "strong", "pair": 1.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 1000, "n_query": 2000, "task": "binary", "signal": "strong", "pair": 1.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 1000, "n_query": 2000, "task": "binary", "signal": "strong", "pair": 1.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 1000, "n_query": 2000, "task": "binary", "signal": "medium", "pair": 1.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 1000, "n_query": 2000, "task": "binary", "signal": "medium", "pair": 1.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 1000, "n_query": 2000, "task": "binary", "signal": "medium", "pair": 1.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 1000, "n_query": 2000, "task": "binary", "signal": "medium", "pair": 1.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 1000, "n_query": 2000, "task": "binary", "signal": "weak", "pair": 1.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 1000, "n_query": 2000, "task": "binary", "signal": "weak", "pair": 1.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 1000, "n_query": 2000, "task": "binary", "signal": "weak", "pair": 1.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 1000, "n_query": 2000, "task": "binary", "signal": "weak", "pair": 1.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 1000, "n_query": 2000, "task": "binary", "signal": "very_weak", "pair": 1.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 1000, "n_query": 2000, "task": "binary", "signal": "very_weak", "pair": 1.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 1000, "n_query": 2000, "task": "binary", "signal": "very_weak", "pair": 1.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 1000, "n_query": 2000, "task": "binary", "signal": "very_weak", "pair": 1.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 1000, "n_query": 2000, "task": "regression", "signal": "strong", "pair": 1.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 1000, "n_query": 2000, "task": "regression", "signal": "strong", "pair": 1.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 1000, "n_query": 2000, "task": "regression", "signal": "strong", "pair": 1.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 1000, "n_query": 2000, "task": "regression", "signal": "strong", "pair": 1.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 1000, "n_query": 2000, "task": "regression", "signal": "medium", "pair": 1.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 1000, "n_query": 2000, "task": "regression", "signal": "medium", "pair": 1.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 1000, "n_query": 2000, "task": "regression", "signal": "medium", "pair": 1.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 1000, "n_query": 2000, "task": "regression", "signal": "medium", "pair": 1.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 1000, "n_query": 2000, "task": "regression", "signal": "weak", "pair": 1.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 1000, "n_query": 2000, "task": "regression", "signal": "weak", "pair": 1.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 1000, "n_query": 2000, "task": "regression", "signal": "weak", "pair": 1.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 1000, "n_query": 2000, "task": "regression", "signal": "weak", "pair": 1.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 1000, "n_query": 2000, "task": "regression", "signal": "very_weak", "pair": 1.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 1000, "n_query": 2000, "task": "regression", "signal": "very_weak", "pair": 1.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 1000, "n_query": 2000, "task": "regression", "signal": "very_weak", "pair": 1.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 1000, "n_query": 2000, "task": "regression", "signal": "very_weak", "pair": 1.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 1000, "n_query": 2000, "task": "binary", "signal": "medium", "pair": 2.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 1000, "n_query": 2000, "task": "binary", "signal": "medium", "pair": 2.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 1000, "n_query": 2000, "task": "binary", "signal": "medium", "pair": 2.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 1000, "n_query": 2000, "task": "binary", "signal": "medium", "pair": 2.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 1000, "n_query": 2000, "task": "regression", "signal": "medium", "pair": 2.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 1000, "n_query": 2000, "task": "regression", "signal": "medium", "pair": 2.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 1000, "n_query": 2000, "task": "regression", "signal": "medium", "pair": 2.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 1000, "n_query": 2000, "task": "regression", "signal": "medium", "pair": 2.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 200, "n_query": 2000, "task": "binary", "signal": "strong", "pair": 1.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 200, "n_query": 2000, "task": "binary", "signal": "strong", "pair": 1.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 200, "n_query": 2000, "task": "binary", "signal": "strong", "pair": 1.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 200, "n_query": 2000, "task": "binary", "signal": "strong", "pair": 1.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 200, "n_query": 2000, "task": "binary", "signal": "medium", "pair": 1.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 200, "n_query": 2000, "task": "binary", "signal": "medium", "pair": 1.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 200, "n_query": 2000, "task": "binary", "signal": "medium", "pair": 1.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 200, "n_query": 2000, "task": "binary", "signal": "medium", "pair": 1.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 200, "n_query": 2000, "task": "binary", "signal": "weak", "pair": 1.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 200, "n_query": 2000, "task": "binary", "signal": "weak", "pair": 1.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 200, "n_query": 2000, "task": "binary", "signal": "weak", "pair": 1.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 200, "n_query": 2000, "task": "binary", "signal": "weak", "pair": 1.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 200, "n_query": 2000, "task": "binary", "signal": "very_weak", "pair": 1.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 200, "n_query": 2000, "task": "binary", "signal": "very_weak", "pair": 1.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 200, "n_query": 2000, "task": "binary", "signal": "very_weak", "pair": 1.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 200, "n_query": 2000, "task": "binary", "signal": "very_weak", "pair": 1.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 200, "n_query": 2000, "task": "regression", "signal": "strong", "pair": 1.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 200, "n_query": 2000, "task": "regression", "signal": "strong", "pair": 1.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 200, "n_query": 2000, "task": "regression", "signal": "strong", "pair": 1.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 200, "n_query": 2000, "task": "regression", "signal": "strong", "pair": 1.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 200, "n_query": 2000, "task": "regression", "signal": "medium", "pair": 1.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 200, "n_query": 2000, "task": "regression", "signal": "medium", "pair": 1.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 200, "n_query": 2000, "task": "regression", "signal": "medium", "pair": 1.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 200, "n_query": 2000, "task": "regression", "signal": "medium", "pair": 1.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 200, "n_query": 2000, "task": "regression", "signal": "weak", "pair": 1.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 200, "n_query": 2000, "task": "regression", "signal": "weak", "pair": 1.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 200, "n_query": 2000, "task": "regression", "signal": "weak", "pair": 1.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 200, "n_query": 2000, "task": "regression", "signal": "weak", "pair": 1.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 200, "n_query": 2000, "task": "regression", "signal": "very_weak", "pair": 1.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 200, "n_query": 2000, "task": "regression", "signal": "very_weak", "pair": 1.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 200, "n_query": 2000, "task": "regression", "signal": "very_weak", "pair": 1.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "synthetic", "p": 80, "n": 200, "n_query": 2000, "task": "regression", "signal": "very_weak", "pair": 1.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "qsar_biodeg", "task_id": "UserTask|8600470218|qsar_biodeg/019d9d33-6887-765f-8a54-6ba2d35f51df", "p": 41, "n": 4000, "n_query": 2000, "task": "binary", "signal": "strong", "pair": 1.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "qsar_biodeg", "task_id": "UserTask|8600470218|qsar_biodeg/019d9d33-6887-765f-8a54-6ba2d35f51df", "p": 41, "n": 4000, "n_query": 2000, "task": "binary", "signal": "strong", "pair": 1.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "qsar_biodeg", "task_id": "UserTask|8600470218|qsar_biodeg/019d9d33-6887-765f-8a54-6ba2d35f51df", "p": 41, "n": 4000, "n_query": 2000, "task": "binary", "signal": "strong", "pair": 1.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "qsar_biodeg", "task_id": "UserTask|8600470218|qsar_biodeg/019d9d33-6887-765f-8a54-6ba2d35f51df", "p": 41, "n": 4000, "n_query": 2000, "task": "binary", "signal": "strong", "pair": 1.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "qsar_biodeg", "task_id": "UserTask|8600470218|qsar_biodeg/019d9d33-6887-765f-8a54-6ba2d35f51df", "p": 41, "n": 4000, "n_query": 2000, "task": "binary", "signal": "medium", "pair": 1.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "qsar_biodeg", "task_id": "UserTask|8600470218|qsar_biodeg/019d9d33-6887-765f-8a54-6ba2d35f51df", "p": 41, "n": 4000, "n_query": 2000, "task": "binary", "signal": "medium", "pair": 1.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "qsar_biodeg", "task_id": "UserTask|8600470218|qsar_biodeg/019d9d33-6887-765f-8a54-6ba2d35f51df", "p": 41, "n": 4000, "n_query": 2000, "task": "binary", "signal": "medium", "pair": 1.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "qsar_biodeg", "task_id": "UserTask|8600470218|qsar_biodeg/019d9d33-6887-765f-8a54-6ba2d35f51df", "p": 41, "n": 4000, "n_query": 2000, "task": "binary", "signal": "medium", "pair": 1.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "qsar_biodeg", "task_id": "UserTask|8600470218|qsar_biodeg/019d9d33-6887-765f-8a54-6ba2d35f51df", "p": 41, "n": 4000, "n_query": 2000, "task": "binary", "signal": "weak", "pair": 1.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "qsar_biodeg", "task_id": "UserTask|8600470218|qsar_biodeg/019d9d33-6887-765f-8a54-6ba2d35f51df", "p": 41, "n": 4000, "n_query": 2000, "task": "binary", "signal": "weak", "pair": 1.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "qsar_biodeg", "task_id": "UserTask|8600470218|qsar_biodeg/019d9d33-6887-765f-8a54-6ba2d35f51df", "p": 41, "n": 4000, "n_query": 2000, "task": "binary", "signal": "weak", "pair": 1.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "qsar_biodeg", "task_id": "UserTask|8600470218|qsar_biodeg/019d9d33-6887-765f-8a54-6ba2d35f51df", "p": 41, "n": 4000, "n_query": 2000, "task": "binary", "signal": "weak", "pair": 1.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "qsar_biodeg", "task_id": "UserTask|8600470218|qsar_biodeg/019d9d33-6887-765f-8a54-6ba2d35f51df", "p": 41, "n": 4000, "n_query": 2000, "task": "regression", "signal": "strong", "pair": 1.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "qsar_biodeg", "task_id": "UserTask|8600470218|qsar_biodeg/019d9d33-6887-765f-8a54-6ba2d35f51df", "p": 41, "n": 4000, "n_query": 2000, "task": "regression", "signal": "strong", "pair": 1.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "qsar_biodeg", "task_id": "UserTask|8600470218|qsar_biodeg/019d9d33-6887-765f-8a54-6ba2d35f51df", "p": 41, "n": 4000, "n_query": 2000, "task": "regression", "signal": "strong", "pair": 1.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "qsar_biodeg", "task_id": "UserTask|8600470218|qsar_biodeg/019d9d33-6887-765f-8a54-6ba2d35f51df", "p": 41, "n": 4000, "n_query": 2000, "task": "regression", "signal": "strong", "pair": 1.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "qsar_biodeg", "task_id": "UserTask|8600470218|qsar_biodeg/019d9d33-6887-765f-8a54-6ba2d35f51df", "p": 41, "n": 4000, "n_query": 2000, "task": "regression", "signal": "medium", "pair": 1.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "qsar_biodeg", "task_id": "UserTask|8600470218|qsar_biodeg/019d9d33-6887-765f-8a54-6ba2d35f51df", "p": 41, "n": 4000, "n_query": 2000, "task": "regression", "signal": "medium", "pair": 1.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "qsar_biodeg", "task_id": "UserTask|8600470218|qsar_biodeg/019d9d33-6887-765f-8a54-6ba2d35f51df", "p": 41, "n": 4000, "n_query": 2000, "task": "regression", "signal": "medium", "pair": 1.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "qsar_biodeg", "task_id": "UserTask|8600470218|qsar_biodeg/019d9d33-6887-765f-8a54-6ba2d35f51df", "p": 41, "n": 4000, "n_query": 2000, "task": "regression", "signal": "medium", "pair": 1.0, "rep": 1, "target": "b"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "qsar_biodeg", "task_id": "UserTask|8600470218|qsar_biodeg/019d9d33-6887-765f-8a54-6ba2d35f51df", "p": 41, "n": 4000, "n_query": 2000, "task": "regression", "signal": "weak", "pair": 1.0, "rep": 0, "target": "a"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "qsar_biodeg", "task_id": "UserTask|8600470218|qsar_biodeg/019d9d33-6887-765f-8a54-6ba2d35f51df", "p": 41, "n": 4000, "n_query": 2000, "task": "regression", "signal": "weak", "pair": 1.0, "rep": 0, "target": "b"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "qsar_biodeg", "task_id": "UserTask|8600470218|qsar_biodeg/019d9d33-6887-765f-8a54-6ba2d35f51df", "p": 41, "n": 4000, "n_query": 2000, "task": "regression", "signal": "weak", "pair": 1.0, "rep": 1, "target": "a"}
+{"exp": "cls_probe", "kind": "semi", "dataset": "qsar_biodeg", "task_id": "UserTask|8600470218|qsar_biodeg/019d9d33-6887-765f-8a54-6ba2d35f51df", "p": 41, "n": 4000, "n_query": 2000, "task": "regression", "signal": "weak", "pair": 1.0, "rep": 1, "target": "b"}

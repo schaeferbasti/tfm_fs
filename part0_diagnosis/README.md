@@ -12,7 +12,7 @@ This is the real-data analysis behind "The problem" in the [plan](../docs/plan.m
 |---|---|---|
 | 1. Weakness regimes: performance, stability and validity by dataset regime; headroom; overlap | `01_weaknesses.py` | done 2026-11-28 |
 | 2. Interaction proxies without trees (check 1c) | `02_interaction_proxies.py` (about 3 h, cached per dataset) | done |
-| 3. Robustness: 1b cut-offs, 1c proxies, 1a seed-only stability | `03_robustness.py [--seed-runs results/selectarena_runs/seed]` | 1b and 1c done; 1a waits for the `seed` cluster runs |
+| 3. Robustness: 1b cut-offs, 1c proxies, 1a seed-only stability | `03_robustness.py [--seed-runs results/selectarena_runs/seed_stability]` | done; 1a 2026-12-06 (incl. PACE and Kumo CLS, exploratory) |
 | 4. CD-PFN on subsampled datasets (exploratory) | `04_subsampled_datasets.py` | done 2026-12-02 |
 | 5. Other TFM selectors: PACE and Kumo CLS (exploratory) | `05_tfm_family.py` | done 2026-12-02 |
 | 6. CD-PFN-full vs default on the same bootstraps (case-control cost; part of 1a) | `06_cdpfn_full_stability.py` | done 2026-12-03 |
@@ -32,7 +32,7 @@ This is the real-data analysis behind "The problem" in the [plan](../docs/plan.m
 |---|---|---|---|
 | 1 | **CD-PFN loses at small k on p > 512** (17 datasets): +15.1 pp [6.5, 25.0] vs LGBMGain, +9.7 vs RFImportance, +3.9 vs MI | **Comparator-specific.** Holds vs LGBMGain at every cut-off (+4 to +16 pp, global q = 0.009); same sign vs RFImportance but not significant; absent vs MI. Gone when all budgets are pooled. | **Not reproduced.** No width effect up to p = 4,096; CD-PFN is the best selector at n ≪ p. Cause open: dense correlation, multiclass, very small k, LightGBM proxy alignment. |
 | 2 | **GAMformer loses at small k on p > 100** (25): +16.9 pp [7.2, 27.9] vs LGBMGain, +12.9 vs RFImportance | **Confirmed** vs LGBMGain (12/12 cells) and RFImportance (10/12) | **Reproduced as width**, also where its row cap does not bind; chunking adds to it |
-| 3 | **CD-PFN less stable on large n** (rows subsampled: −0.11 vs LGBMGain, −0.19 vs RFImportance) | **Tied to the wrapper's row heuristics.** Against the deterministic F-Test, plain n > 1,024 is not significant, but rows subsampled (−0.23, q = 0.007) and case-control (−0.15, q = 0.037) are. | Subsampling leaves main effects intact (recall 0.80 vs 0.78 at n = 5,000) but loses the interaction pair as p grows: median rank 13 with all rows vs 454 with subsampling at p = 4,096 ([re-analysis](../part1_prior/README.md#weaknesses-of-the-sweep-re-analysis-2026-12-02-exploratory), 2026-12-02). The seed alone gives top-16 Nogueira 0.37–0.61, almost all in the noise beyond the relevant features ([preview](#check-1a-seed-only-vs-bootstrap-stability-pending), 2026-12-02). Check 1a pending. |
+| 3 | **CD-PFN less stable on large n** (rows subsampled: −0.11 vs LGBMGain, −0.19 vs RFImportance) | **Tied to the wrapper's row heuristics.** Against the deterministic F-Test, plain n > 1,024 is not significant, but rows subsampled (−0.23, q = 0.007) and case-control (−0.15, q = 0.037) are. | Subsampling leaves main effects intact (recall 0.80 vs 0.78 at n = 5,000) but loses the interaction pair as p grows: median rank 13 with all rows vs 454 with subsampling at p = 4,096 ([re-analysis](../part1_prior/README.md#weaknesses-of-the-sweep-re-analysis-2026-12-02-exploratory), 2026-12-02). The seed alone gives top-16 Nogueira 0.37–0.61, almost all in the noise beyond the relevant features ([preview](#check-1a-seed-only-vs-bootstrap-stability-done-2026-12-06), 2026-12-02). Check 1a (2026-12-06): on real data the seed is a minority of CD-PFN's instability (S_seed 0.93; share 0.28), and 5-seed averaging does not help (+0.01). |
 | 4 | **GAMformer less stable on n > 2,048** (35): −0.15 vs LGBMGain | **Confirmed** against all four comparators (−0.13 to −0.23); one 2,048-row context is drawn per fit | — |
 | 5 | CD-PFN stability falls with k (0.56 → 0.42; others 0.52–0.60) | Not re-tested. The low-score tail is near-tied (18% tied scores at the largest budget). | — |
 | 6 | **CD-PFN picks more noise on p > 512**: −23.1 pp validity vs F-Test, −15.6 vs LGBMGain | **Confirmed, but shared.** GAMformer shows the same vs F-Test and RFImportance. | **Not noise shape** (H4 not met). A high-dimensional effect. |
@@ -136,7 +136,7 @@ effects, budgets pooled (losses / wins = per-dataset classification of `01_weakn
   - CD-PFN loses signal, interactions first, with the rows it drops (the synthetic mechanism);
   - LGBMGain gets stronger with many rows, and it is aligned with the LightGBM-type proxy models.
 
-  Only CD-PFN-full on these datasets separates them. The `seed` experiment does not: none of its 15 datasets is
+  Only CD-PFN-full on these datasets separates them. The `seed_stability` experiment does not: none of its 15 datasets is
   among the 6 wide subsampled ones, and it measures stability, not downstream error. *Answered in part on
   2026-12-03 (next section): both apply; all rows closes about a third of the gap.*
 
@@ -215,7 +215,7 @@ depend on column order, and has no width limit.
   *Correction 2026-12-04:* on the SelectArena-dev leaderboard (`main_figure.csv`, Elo over all splits) Kumo CLS
   is clearly above the filters: Elo 1280 vs MI 1232 and F-Test 1217 (LGBMGain 1357, CD-PFN 1317). Validity 0.83
   (F-Test 0.85), stability 0.51 (F-Test 0.68). The split-0 effect sizes understate it. Follow-up: the Kumo CLS
-  study in [part 2](../part2_symmetry/README.md#kumo-cls-study-design-2026-12-04-phase-0-done-nothing-run).
+  study in [part 2](../part2_symmetry/README.md#kumo-cls-study-design-2026-12-04-refocused-2026-12-07-phase-0-done-first-experiments-ready-to-run).
 
 **Validity** (normalised, mean over datasets; F-Test, MI and RFImportance have 66 datasets, the others 71):
 
@@ -253,9 +253,9 @@ depend on column order, and has no width limit.
   gains or loses comes from how it selects, not from the encoding.
 - **Row caps are a shared design choice** of these wrappers (CD-PFN, GAMformer, PACE), and they cost stability.
 
-## Check 1a: seed-only vs bootstrap stability (pending)
+## Check 1a: seed-only vs bootstrap stability (done 2026-12-06)
 
-**The cluster experiment.** `seed` has 2,420 fits on 15 datasets
+**The cluster experiment.** `seed_stability` has 2,420 fits on 15 datasets
 ([`tfmfs.cluster`](../src/tfmfs/cluster/README.md)). Per dataset and model, it reports:
 - stability across 25 seeds on the same data, against 10 bootstraps;
 - a 5-seed score average per bootstrap;
@@ -278,7 +278,7 @@ the low-score tail and at large budgets (finding 5). With weaker signals than in
 near the cut-off may flip too. Check 1a tests both.
 
 **First real-data result (2026-12-03): case-control costs stability.** Script `06_cdpfn_full_stability.py`,
-table `cdpfn_full_stability.csv`. Of the `seed` experiment only the CD-PFN-full runs (`condition=det`, 9 datasets
+table `cdpfn_full_stability.csv`. Of the `seed_stability` experiment only the CD-PFN-full runs (`condition=det`, 9 datasets
 × bootstraps 0–9) are collected. They are paired with the published stability runs of default CD-PFN on the same
 bootstrap samples. Default CD-PFN never subsamples rows on these 9 datasets, so the only difference between the
 two variants is the case-control step on imbalanced targets.
@@ -312,6 +312,59 @@ S = Nogueira stability over the 10 bootstraps, mean over the 5 budgets.
   stability for accuracy. Measuring that needs CD-PFN-full's downstream error on these datasets.
 - Cost: CD-PFN-full takes up to 110 s per fit here (`coil_2000_insurance_policies`, n = 6,548 × 1.5).
 
+### Result (2026-12-06): what the seed costs, and what seed averaging buys
+
+Script `03_robustness.py --seed-runs results/selectarena_runs/seed_stability`; tables `robustness/seed_stability.csv` (per
+dataset and method) and `robustness/seed_stability_vs_reference.csv` (with F-Test and LGBMGain, recomputed from
+their published stability runs on the same 15 datasets); figure `fig_r3_seed_vs_bootstrap.png`. All 6,920 fits ok.
+PACE-SIS / -DC / -HSIC and Kumo CLS are an exploratory extension (same design, no deterministic variant; job
+code `tfmfs.cluster --ext`).
+
+**Reproduction.** The `boot` fits with seed 0 select exactly the published sets of the same bootstrap at every
+budget for CD-PFN, GAMformer, PACE-SIS and PACE-HSIC (750/750 each). Kumo CLS matches 727/750 and PACE-DC 732/750
+(16 of its 18 misses on `coil_2000_insurance_policies`); the misses are single budgets, plausibly GPU
+non-determinism (Kumo) and near-ties (PACE-DC). Not material for the comparisons below.
+
+Mean over the 15 datasets (Nogueira, mean over the 5 budgets; S_seed = 25 seeds on the original data, S_boot = 10
+bootstraps with seed 0, S_avg5 = the same bootstraps with scores averaged over seeds 0–4; "share" =
+(1 − S_seed) / (1 − S_boot), capped at 1):
+
+| Method | S_seed | S_boot | S_avg5 | avg5 − boot | CI above 0 | Seed share | n > 2,000: share |
+|---|---|---|---|---|---|---|---|
+| CD-PFN | 0.93 | 0.62 | 0.63 | +0.01 | 2 / 15 | 0.28 | 0.40 |
+| GAMformer | 0.74 | 0.61 | 0.70 | +0.09 | 8 / 15 | 0.62 | 0.93 |
+| Kumo CLS | 0.64 | 0.59 | 0.69 | **+0.10** | 10 / 15 | **0.84** | 0.89 |
+| PACE-SIS | 0.82 | 0.68 | 0.76 | +0.08 | 9 / 15 | 0.58 | 0.88 |
+| PACE-DC | 0.83 | 0.70 | 0.77 | +0.07 | 9 / 15 | 0.59 | 0.88 |
+| PACE-HSIC | 0.84 | 0.69 | 0.77 | +0.08 | 8 / 15 | 0.55 | 0.83 |
+| *F-Test (published, 13 datasets)* | – | 0.77 | – | | | | |
+| *LGBMGain (published)* | – | 0.68 | – | | | | |
+
+- **For GAMformer, PACE and Kumo CLS most of the bootstrap instability is their own randomness, not the data.**
+  On the 10 datasets with n > 2,000 the seed share is 0.83–0.93. Seed averaging over 5 seeds recovers 0.07–0.10
+  stability on average, significantly on 8–10 of 15 datasets. Where n ≤ 2,000, GAMformer and PACE are
+  deterministic (seed share 0, no gain), as expected from their row caps.
+- **Kumo CLS is random at every n** (S_seed 0.51–0.91, never 1): its seed drives the row subsample, the blocks
+  and the per-feature shuffle (part 2, phase 0). It has the largest seed share (0.84) and the largest gain from
+  averaging. With 5-seed averaging it reaches LGBMGain's stability (0.69 vs 0.68) but stays below F-Test (−0.08
+  on the 13 shared datasets; above it on 5 of 13, vs 3 without averaging).
+- **PACE with 5-seed averaging is at F-Test level** (−HSIC +0.02, −DC +0.02, −SIS +0.02 over F-Test on average,
+  above it on 5–7 of 13 datasets). Its instability is almost all the 2,000-row cap.
+- **CD-PFN is the exception: its instability is mostly the data.** S_seed 0.93; averaging changes nothing
+  on average (+0.01; CI above 0 only on `customer_satisfaction_in_airline`, +0.08, and `anneal`, +0.02). Where
+  rows or case-control chunks are drawn, the seed share is 0.14–0.54 on 7 of 9 datasets and near 1 only on
+  `bank_marketing` and `customer_satisfaction_in_airline`, which are stable anyway (0.84, 0.77). With
+  `06_cdpfn_full_stability.py` this says: the seed (row subsample, case-control chunks) changes CD-PFN's scores,
+  but its top-k flips mostly with the bootstrap sample (the model's sensitivity, compare finding 5). Case-control
+  costs stability by changing *which* rows are seen per sample, which seed averaging does not undo; switching it
+  off does (+0.06 to +0.34). A seed ensemble is not CD-PFN's fix.
+- **The synthetic preview's prediction holds only partly.** On subsampled real data the seed share of CD-PFN is
+  moderate, not dominant.
+- **Consequence for the methods.** A seed (or row-subsample) ensemble is a cheap, method-agnostic stability fix
+  for GAMformer, PACE and Kumo CLS. Whether it costs accuracy or validity is not measured here: that needs the
+  averaged variants on SelectArena's performance and validity tasks. For Kumo it is step B1 of the
+  [Kumo CLS study](../part2_symmetry/README.md#kumo-cls-study-design-2026-12-04-refocused-2026-12-07-phase-0-done-first-experiments-ready-to-run).
+
 ## Running
 
 The scripts read SelectArena's own result files, so numbers match the leaderboard. They need:
@@ -326,7 +379,7 @@ python part0_diagnosis/02_interaction_proxies.py     # -> results/part0/tables/r
 python part0_diagnosis/03_robustness.py              # -> results/part0/{tables,figures}/robustness
 python part0_diagnosis/04_subsampled_datasets.py     # needs only the tables of 01
 python part0_diagnosis/05_tfm_family.py              # SELECTARENA_REPO = SelectArena-dev (PACE, Kumo CLS)
-python part0_diagnosis/06_cdpfn_full_stability.py    # the seed experiment's det runs in results/selectarena_runs/seed
+python part0_diagnosis/06_cdpfn_full_stability.py    # the seed_stability experiment's det runs in results/selectarena_runs/seed_stability
 python part0_diagnosis/07_cdpfn_allrows.py           # results/selectarena_runs/cdpfn_allrows/*.csv
 ```
 

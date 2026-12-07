@@ -6,7 +6,8 @@ data from `tfmfs.synthetic.copula` / `tfmfs.synthetic.noise`, selectors called t
 
     SELECTARENA_REPO=<SelectArena checkout> python part1_prior/01a_selectarena_sweep.py [--runs results/selectarena_runs]
 
-Reads ``<runs>/{s2a,d2a,s2b,r2b}/*.json`` and writes ``results/part1/selectarena_sweep/tables/*.csv``
+Reads ``<runs>/{width_sweep,width_downstream,noise_validity,noise_validity_real}/*.json`` (2a, 2a downstream, 2b
+synthetic, 2b real) and writes ``results/part1/selectarena_sweep/tables/*.csv``
 (``tests.csv``: H1-H4 with BH over the confirmatory family) and ``.../figures/*.png``. The decision rules are
 coded as written in the protocol, before any result was seen; do not change them.
 """
@@ -79,7 +80,7 @@ def selection_metrics(scores: dict, truth: list[str], decoys: list[str]) -> dict
 
 def table_2a(runs: Path) -> pd.DataFrame:
     rows = []
-    for r in _read(runs, "s2a"):
+    for r in _read(runs, "width_sweep"):
         j = r["job"]
         row = {k: j[k] for k in ("p", "n", "task", "rep", "method")}
         row.update(status=r.get("status"), seconds=r.get("seconds", r.get("wall_seconds")))
@@ -89,9 +90,9 @@ def table_2a(runs: Path) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def table_d2a(runs: Path) -> pd.DataFrame:
+def table_width_downstream(runs: Path) -> pd.DataFrame:
     rows = []
-    for r in _read(runs, "d2a"):
+    for r in _read(runs, "width_downstream"):
         if r.get("status") != "ok":
             continue
         for x in r["rows"]:
@@ -397,25 +398,30 @@ def main() -> None:
     FIG.mkdir(parents=True, exist_ok=True)
     tests: list[dict] = []
 
-    if (args.runs / "s2a").exists():
+    if (args.runs / "width_sweep").exists():
         t = table_2a(args.runs)
-        t.to_csv(TAB / "s2a_per_dataset.csv", index=False)
-        t[t["status"] != "ok"].to_csv(TAB / "s2a_not_ok.csv", index=False)
+        t.to_csv(TAB / "width_sweep_per_dataset.csv", index=False)
+        t[t["status"] != "ok"].to_csv(TAB / "width_sweep_not_ok.csv", index=False)
         for metric in ("recall@8", "recall@16", "precision@16", "auprc", "decoy_share"):
             cm = cell_means(t, metric, ["method", "p", "n"])
-            cm.to_csv(TAB / f"s2a_cells_{metric.replace('@', '_at_')}.csv", index=False)
-            fig_recall_grid(cm, FIG / f"fig_s2a_{metric.replace('@', '_at_')}.png", metric)
+            cm.to_csv(TAB / f"width_sweep_cells_{metric.replace('@', '_at_')}.csv", index=False)
+            fig_recall_grid(cm, FIG / f"fig_width_sweep_{metric.replace('@', '_at_')}.png", metric)
         tests += tests_2a(t)
-    if (args.runs / "d2a").exists():
-        d = table_d2a(args.runs)
-        d.to_csv(TAB / "d2a_downstream.csv", index=False)
+    if (args.runs / "width_downstream").exists():
+        d = table_width_downstream(args.runs)
+        d.to_csv(TAB / "width_downstream.csv", index=False)
         for (model, k), g in d.groupby(["model", "k"]):
             cm = cell_means(g, "error", ["method", "p", "n"])
-            cm.to_csv(TAB / f"d2a_cells_{model}_k{k}.csv", index=False)
+            cm.to_csv(TAB / f"width_downstream_cells_{model}_k{k}.csv", index=False)
             fig_recall_grid(
-                cm[cm["method"] != "oracle"], FIG / f"fig_d2a_{model}_k{k}.png", f"test error ({model}, k={k})"
+                cm[cm["method"] != "oracle"],
+                FIG / f"fig_width_downstream_{model}_k{k}.png",
+                f"test error ({model}, k={k})",
             )
-    for exp, real, label, conf in (("r2b", True, "real", True), ("s2b", False, "synthetic", True)):
+    for exp, real, label, conf in (
+        ("noise_validity_real", True, "real", True),
+        ("noise_validity", False, "synthetic", True),
+    ):
         if (args.runs / exp).exists():
             v = _validity_rows(_read(args.runs, exp), real)
             v.to_csv(TAB / f"{exp}_validity.csv", index=False)

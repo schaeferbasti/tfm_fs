@@ -17,7 +17,7 @@ How to run the experiments on a SLURM or OAR cluster (CPU; `cls_probe` on GPU) (
 | `noise_validity_real` | Part 1, step 1 (2b) | real-data noise-shape validity, 10 SelectArena datasets | 1,280 | done; 80 errors, see [Part 1, deviation 7](../../../part1_prior/README.md#deviations-from-the-protocol-added-after-the-runs) |
 | `seed_stability` | Part 0 check 1a; Part 2, step 2 on real data | CD-PFN / GAMformer: 25 seeds vs 10 bootstraps × 5 seeds, plus deterministic variants, 15 datasets | 2,420 | done, collected 2026-12-06 |
 | `<exp> --ext` | exploratory extension of all five | the same designs for PACE-SIS / -DC / -HSIC and Kumo CLS (`EXT_METHODS`), lists `jobs_<exp>_ext.jsonl`: `seed_stability` 4,500 (no `det`), `width_sweep` 3,200, `width_downstream` 800 (`methods = "ext"`, no oracle), `noise_validity` 3,840, `noise_validity_real` 640 | 12,980 | done, collected 2026-12-06 |
-| `cls_probe` | Part 2, Kumo CLS study, first experiments | probe tables (`tfmfs.synthetic.probe`; synthetic and 3 semi-synthetic datasets, targets a/b, 4 signal levels; n context rows + 2,000 query rows): published Kumo CLS (B0), the controlled shuffle scores, the CLS atlas and the free scores of `tfmfs.selectors.kumo_cls`; **GPU** | 280 | written 2026-12-06, revised 2026-12-07; not run |
+| `cls_probe` | Part 2, Kumo CLS study, first experiments | probe tables (`tfmfs.synthetic.probe`; synthetic and 3 semi-synthetic datasets, targets a/b, 4 signal levels; n context rows + 2,000 query rows): published Kumo CLS (B0), the controlled shuffle scores, the CLS atlas and the free scores of `tfmfs.selectors.kumo_cls`; **GPU** | 280 | written 2026-12-06, revised 2026-12-07; run 2026-12-07 (calculco), all ok; analysed 2026-12-09 |
 
 **Names (renamed 2026-12-07).** The experiments had short codes; they were renamed so the name says what each one
 does. Nothing else changed: the synthetic data is seeded by the pre-registration labels ("2a", "2b"), not by the
@@ -115,8 +115,8 @@ overwritten without `--force`). It was rebuilt once with `--force` on 2026-12-07
 query rows were added (`n_query`).
 
 Cost per job: B0 with p + 1 Kumo encoder passes on the n ≤ 4,000 context rows, then 3p + 3 passes on the context
-plus 2,000 query rows (p ≤ 200), plus CPU ridge probes. Estimate about 13 GPU-hours in total (uncalibrated; the
-`--pilot 1` smoke test times the most expensive job). Memory is small (p ≤ 200, one block, ≤ 6,000 rows), so a
+plus 2,000 query rows (p ≤ 200), plus CPU ridge probes. Estimated 13 GPU-hours; measured 28 GPU-hours (2026-12-07,
+sum of job wall times: median 4.3 min, max 21 min per job, the slowest p = 200, n = 4,000). Memory is small (p ≤ 200, one block, ≤ 6,000 rows), so a
 shared A100 should do; `gpu_peak_gb` is recorded.
 
 ```bash
@@ -131,7 +131,8 @@ oarsub -p "gpumodel='A100' AND NOT (network_address='chimay31' AND gpu=2)" -S $O
 python -m tfmfs.cluster run --exp cls_probe --out $OUT --status
 ```
 
-Then copy `$OUT/cls_probe/` to `results/selectarena_runs/cls_probe/` and run `part2_symmetry/03_cls_probe.py`.
+Then copy `$OUT/cls_probe/` to `results/selectarena_runs/cls_probe/` and run `part2_symmetry/03_cls_probe.py`
+(or pass `--runs $OUT/cls_probe`).
 The semi-synthetic jobs load `qsar_biodeg`, `polish_companies_bankruptcy` and `superconductivity` through TabArena
 (`data_source` must be `tabarena_task`).
 
@@ -178,6 +179,17 @@ The semi-synthetic jobs load `qsar_biodeg`, `polish_companies_bankruptcy` and `s
   p = 4096) were deleted and rerun on whole GPUs.
 - **`width_downstream --ext`**: 8 workers, 4 h, guarded on `width_sweep --ext` being complete.
 - **Outcome.** All 12,980 ok; no timeouts, no random fallback, every real-data job `data_source = tabarena_task`.
+
+### The Kumo CLS probe run (`cls_probe`, calculco, 2026-12-07)
+
+- **Code.** This repo at commit `35a5156`, run from `~/3_tfm-fs/tfm_fs` with the `selectarena` venv and
+  `SELECTARENA_REPO=~/1_select_arena/SelectArena`. Output `$OUT = /nfs/data/unprotected/lisic/bschafer/selectarena_ws/analysis_runs/cdpfn_gamformer`.
+- **Array.** OAR jobs 20958–20961, 4 workers, `/gpu=1/core=8`, walltime 12 h, all on chimay33 (A100). Started
+  13:45, last result 21:30. Peak GPU memory 5.9 GB, so a shared A100 is enough.
+- **Outcome.** 280/280 ok, no reruns. **The 72 semi-synthetic jobs have `data_source = data_foundry_container`**,
+  not `tabarena_task`: the TabArena cache was not found. Exploratory, so kept; check this before a confirmatory run.
+- **Results.** The raw JSONs (57 MB) stay on the cluster. The analysis tables are in `results/part2/cls_probe/`
+  (committed); findings in the [part 2 README](../../../part2_symmetry/README.md#first-results-2026-12-09-exploratory).
   Wall time: Kumo 49 h, PACE-HSIC 8 h, PACE-DC 6 h, PACE-SIS 5 h, `width_downstream` 3 h.
 - **Caveat: a local SelectArena patch.** The cluster checkout had an uncommitted change in
   `selectarena/methods/abstract.py` (`SimpleImputer(..., keep_empty_features=True)` in the imputation helper, so an

@@ -21,6 +21,8 @@ Dec 2, 2026 · @Bastian · agreed with supervisor
 
   *2026-12-07:* the Kumo CLS study is now part 2's main line: **what is encoded in the CLS tokens, and how to use it for feature selection.**
 
+  *2026-12-09, first results (exploratory):* the CLS is a supervised summary steered by the context labels, makes nonlinear main effects linearly readable, but does not encode a pure product interaction. A probe score read from the CLS (B2) beats published Kumo CLS on every block (recall@8 0.73 vs 0.55 semi-synthetic, 0.76 vs 0.65 synthetic) at no extra cost.
+
   See [Part 2 in detail](#part-2-in-detail-measure-and-use-symmetry).
 - **Thesis link.** Both parts study the bias of feature selection methods (relevant features missed, irrelevant ones selected) and target the high-dimensional, interdependent data of the application (meteorological profiles and fields, extreme events). This diverges from the original search-based plan; the supervisor approved the change.
 
@@ -249,7 +251,7 @@ CD-PFN, the strongest TFM selector, is column-order equivariant, and the randomn
     - every scored row carries its own label in each of its cells, so the score mixes relevance with the row's own label;
     - each token combines three columns, and the row-wise attention uses rotary position embeddings, so column order matters twice;
     - Kumo CLS uses one random column order, transform and sign pattern, one row subsample and one shuffle per feature, all of which add unwanted randomness. This is the first suspect for its low stability.
-  - **First experiments (written and checked locally 2026-12-07, ready for the cluster: `cls_probe`, 280 synthetic and semi-synthetic tables, about 13 GPU-hours).** The key design point: reading the CLS costs one encoder pass, a shuffle score p + 1. So the Q1 measurements run on every table. Each table has n labelled context rows (what Kumo CLS sees) and 2,000 extra unlabelled query rows, on which all probes are fitted:
+  - **First experiments (written 2026-12-07, run on calculco 2026-12-07: `cls_probe`, 280 synthetic and semi-synthetic tables, all ok, 28 GPU-hours; analysed 2026-12-09).** The key design point: reading the CLS costs one encoder pass, a shuffle score p + 1. So the Q1 measurements run on every table. Each table has n labelled context rows (what Kumo CLS sees) and 2,000 extra unlabelled query rows, on which all probes are fitted:
     - *the CLS atlas:* ridge probes on unlabelled query rows of y, the noiseless signal, each of its components (including a pure product x₆·x₇) and every feature, against raw X and random features; with the context labelled by the true y, by another target's y on the same X, and by permuted labels (is the CLS a supervised or a generic summary?); per layer; CKA between labellings;
     - *free scores* from the same passes (probe score, retention, label steering), compared with the published score;
     - the shuffle conditions below (context vs query rows, conditional shuffle, target swap, tokens and layers).
@@ -257,6 +259,12 @@ CD-PFN, the strongest TFM selector, is column-order equivariant, and the randomn
     No real data in this round: without ground truth it would give too little for its cost.
 
     Details and the run plan: [part 2 README](../part2_symmetry/README.md#first-experiments-2026-12-07-what-is-in-the-cls-and-what-it-gives-for-selection).
+  - **First results (2026-12-09, exploratory; about 4 tables per cell, one repetition):**
+    - *Q1:* the CLS is a **supervised** summary. The own target's signal is read from it at R² 0.85 (synthetic) vs 0.54 under another target's labels and 0.47 under permuted labels; CKA between the labellings falls through the 6 layers. It makes sine, quadratic and threshold effects linearly readable (0.98–0.99), keeps the relevant features of its own target better than those of another, and with permuted labels falls back to a generic summary of X. It does **not** encode the pure product x₆·x₇ (0.10), like the other TFM selectors.
+    - *Q2:* the free **probe score (B2) is the best selector**: recall@8 0.73 vs 0.55 for published Kumo CLS (semi-synthetic), 0.76 vs 0.65 (synthetic), largest gains at small n and weak signal. Plain, conditional and context-vs-query shuffles all score within 0.03 of b0, so b0 is *not* mainly the row's own label, and its accuracy does not depend on the shuffle type. Retention and steering scores are poor.
+    - Caveat: the semi-synthetic jobs loaded data via `data_foundry_container`, not TabArena.
+
+    Details: [part 2 README](../part2_symmetry/README.md#first-results-2026-12-09-exploratory).
   - **Then:**
     - pre-registration of a confirmatory run (the first experiments set the difficulty steps);
     - *what is in the CLS* (on Kumo and TabICL, synthetic and semi-synthetic data with known truth):
@@ -296,7 +304,7 @@ CD-PFN, the strongest TFM selector, is column-order equivariant, and the randomn
 2. ~~Run CD-PFN without row subsampling on the 18 subsampled SelectArena datasets.~~ Done for split 0 (2026-12-03): the wrapper explains about a third of CD-PFN's loss to LGBMGain there ([part 0](../part0_diagnosis/README.md#cd-pfn-with-all-rows-on-the-subsampled-datasets-2026-12-03)). Remaining: splits 1–2 and stability, the one dataset where all rows hurts (`homesite_quote_conversion`), and whether case-control buys accuracy on imbalanced data.
 3. Repeat the sweep on CD-PFN's own prior and on densely correlated tables, to test the remaining explanations of CD-PFN's real-data loss. Fix the sweep's limits at the same time: correlated proxies that grow with p, k < s, an interaction dose-response, 2b at p > 512, multiclass targets.
 4. Part 2:
-   - **Kumo CLS (main line, 2026-12-07):** run the first experiments (`cls_probe`) on calculco before the meeting with Markus (2026-12-09), analyse them (`03_cls_probe.py`), and decide with him which selector variant to build first (probe score, label-free score, pair score) and what to pre-register. Also check the phase 0 code reading and what his studies already cover;
+   - **Kumo CLS (main line):** ~~run and analyse the first experiments (`cls_probe`)~~ done 2026-12-07/09. At the meeting with Markus (2026-12-09): decide which selector variant to build first (the results favour the probe score B2, then the label-free B3; little support for a pair score) and what to pre-register. Also check the phase 0 code reading and what his studies already cover. Then measure B2's stability and validity on SelectArena;
    - check the context-budget idea locally (score averaging over the seed preview's seeds);
    - the column-order measurement of GAMformer and Kumo is lower priority, at narrow width only;
    - the cluster seed-stability runs (`seed_stability`, check 1a) are analysed (2026-12-06): a seed ensemble is a cheap stability fix for GAMformer, PACE and Kumo CLS, not for CD-PFN. Next: its accuracy and validity cost on SelectArena.

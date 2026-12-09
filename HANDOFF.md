@@ -1,7 +1,7 @@
 # Handoff
 
 Read this first, then the [plan](docs/plan.md) (Summary and "Conclusions so far"). Last updated
-2026-12-07.
+2026-12-09.
 
 ## The project in three lines
 
@@ -45,6 +45,12 @@ Read this first, then the [plan](docs/plan.md) (Summary and "Conclusions so far"
 - Part 2: the first synthetic finding, that CD-PFN is column-order equivariant.
 
 **Main insights:**
+- **Kumo CLS probe experiment (`cls_probe`, run 2026-12-07, analysed 2026-12-09, exploratory;
+  [part 2 README](part2_symmetry/README.md#first-results-2026-12-09-exploratory)):** the CLS is a supervised
+  summary steered by the context labels; it makes nonlinear main effects linearly readable but does not hold the pure
+  product. The free probe score (B2) beats published Kumo CLS (recall@8 0.73 vs 0.55 semi-synthetic, 0.76 vs 0.65
+  synthetic). Context vs query rows and plain vs conditional shuffles barely matter (within 0.03). The semi-synthetic
+  jobs used `data_foundry_container`, not TabArena.
 - Check 1a (2026-12-06): for GAMformer, PACE and Kumo CLS most bootstrap instability is their own seed
   (share 0.55–0.84), and a 5-seed score average recovers 0.07–0.10 stability; for CD-PFN the seed is a minority
   (0.28) and averaging does nothing.
@@ -93,11 +99,14 @@ Read this first, then the [plan](docs/plan.md) (Summary and "Conclusions so far"
 
 ## Next steps (in order)
 
-0. **Kumo CLS first experiments, before the meeting with Markus (2026-12-09).** Code written and checked locally
-   on CPU 2026-12-07, not run on the cluster. Pull the repo on calculco, install it in the venv, smoke test, then
-   submit `cls_probe` (280 jobs, synthetic and semi-synthetic); about 13 GPU-hours. The commands are in the
-   [cluster README](src/tfmfs/cluster/README.md#the-kumo-cls-experiment-cls_probe-gpu). Then analyse with
-   `part2_symmetry/03_cls_probe.py` and write a one-page summary for the meeting. What they measure and what each outcome means: [part 2 README](part2_symmetry/README.md#first-experiments-2026-12-07-what-is-in-the-cls-and-what-it-gives-for-selection).
+0. **Kumo CLS: after the meeting with Markus (2026-12-09).** The first experiments (`cls_probe`, 280 jobs) ran on
+   calculco 2026-12-07 (all ok, 28 GPU-hours) and are analysed
+   ([first results](part2_symmetry/README.md#first-results-2026-12-09-exploratory)). The analysis tables are
+   committed in `results/part2/cls_probe/`; the raw JSONs (57 MB) are on calculco in
+   `/nfs/data/unprotected/lisic/bschafer/selectarena_ws/analysis_runs/cdpfn_gamformer/cls_probe/`. Next: decide
+   with Markus which variant to build (the results favour the probe score B2), check the semi-synthetic data source
+   (`data_foundry_container` instead of `tabarena_task`), pre-register the confirmatory run, then B2's stability
+   and validity on SelectArena.
 1. **Seed ensembles on SelectArena.** Check 1a (done 2026-12-06, part 0 README) shows that averaging scores over
    5 seeds adds 0.07–0.10 bootstrap stability for GAMformer, PACE and Kumo CLS (Kumo 0.59 → 0.69, PACE to F-Test
    level), but nothing for CD-PFN. Next: run the averaged variants on SelectArena's performance and validity

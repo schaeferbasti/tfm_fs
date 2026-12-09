@@ -20,7 +20,7 @@ pass only up to the CLS row embedding. The whole model is called "full Kumo-Tabu
 | 4. Permutation averaging + per-feature uncertainty | `tfmfs.selectors.PermutationEnsemble` (`last_std`) | implemented, not evaluated |
 | 5. Repeat for part 1's widened selector | rerun step 1 with its checkpoint | to do |
 | 6. Context budget: row ensemble and feature chunks for CD-PFN | (below) | idea, not started |
-| 7. Kumo CLS: what is in the CLS token (Q1), and how to use it for selection (Q2); main line since 2026-12-07 | `03_cls_probe.py`; cluster `cls_probe` | designed 2026-12-04; phase 0 done; first experiments (E1–E3) written 2026-12-07, checked locally, not run on the cluster |
+| 7. Kumo CLS: what is in the CLS token (Q1), and how to use it for selection (Q2); main line since 2026-12-07 | `03_cls_probe.py`; cluster `cls_probe` | designed 2026-12-04; phase 0 done; first experiments (E1–E3) written 2026-12-07, run on calculco 2026-12-07 (280/280 ok), analysed 2026-12-09 ([first results](#first-results-2026-12-09-exploratory)) |
 
 ## First finding (2026-12-02): CD-PFN is column-order equivariant by design
 
@@ -226,17 +226,101 @@ Kumo CLS's own randomness.
 
 | When | What |
 |---|---|
-| now | pull this repo on calculco, `pip install -e . --no-deps` in the venv; smoke test `run --exp cls_probe --pilot 1` on a GPU node |
-| +1 h | submit `cls_probe` (280 jobs); commands in the [cluster README](../src/tfmfs/cluster/README.md#the-kumo-cls-experiment-cls_probe-gpu) |
-| +~12 h | collect; `03_cls_probe.py`; rerun failed jobs |
-| before the meeting | a one-page summary: E1 tables (probes, steering, retention, layers), E2 vs B0, E3; the questions below |
+| ~~now~~ | ~~pull this repo on calculco, install, smoke test~~ done 2026-12-07 |
+| ~~+1 h~~ | ~~submit `cls_probe` (280 jobs)~~ done 2026-12-07: OAR array 20958–20961, 4 workers on chimay33 |
+| ~~+~12 h~~ | ~~collect; `03_cls_probe.py`~~ done: 280/280 ok, no reruns; analysed 2026-12-09 |
+| before the meeting | a one-page summary: E1 tables (probes, steering, retention, layers), E2 vs B0, E3; the questions below. Results: [First results](#first-results-2026-12-09-exploratory) |
 
-Total compute about 13 GPU-hours (estimate, uncalibrated; see the cluster README), so a few A100s finish it
-overnight. If the cluster is busy, the p = 80 jobs first.
+Total compute: estimated 13 GPU-hours, measured 28 GPU-hours (sum of job wall times; about 8 h on 4 A100s).
 
 **Bring to the meeting** (to decide with Markus): whether the phase 0 reading is right (own label in every
 context cell, token grouping, RoPE); what `m-herre/kumo-cls-studies` already measured; which of B2/B3/B5 to build
 first; and the pre-registration of the confirmatory run (the pilot's difficulty steps fix the grid).
+
+#### First results (2026-12-09, exploratory)
+
+`cls_probe` on calculco (2026-12-07): 280/280 tables ok (208 synthetic, 72 semi-synthetic). Analysis:
+`03_cls_probe.py --runs <cluster>/cls_probe` → `results/part2/cls_probe/` (the CSVs are committed with this note).
+Nothing here is a test: about 4 tables per cell and one repetition, so recall@8 moves in steps of about 0.03.
+
+**Q2: the free probe score beats published Kumo CLS everywhere.** Mean over all settings (`per_table.csv`):
+
+| Score | recall@8 semi | recall@8 synth | AUPRC semi | AUPRC synth | decoy share of top 8, semi / synth |
+|---|---|---|---|---|---|
+| **probe (B2)** | **0.73** | **0.76** | **0.83** | **0.79** | 0.23 / 0.12 |
+| qonly_qry (label-free, B3) | 0.63 | 0.63 | 0.71 | 0.64 | 0.32 / 0.20 |
+| plain_ctx / plain_qry | 0.57 / 0.58 | 0.66 / 0.66 | 0.64 | 0.68 | 0.30 / 0.19 |
+| cond_ctx / cond_qry | 0.58 / 0.58 | 0.65 / 0.65 | 0.65 | 0.68 | 0.29 / 0.23 |
+| b0 (published Kumo CLS) | 0.55 | 0.65 | 0.63 | 0.68 | 0.33 / 0.22 |
+| retain | 0.39 | 0.61 | 0.42 | 0.63 | 0.45 / 0.22 |
+| steer / steer_other | 0.31 / 0.27 | 0.19 / 0.16 | 0.36 / 0.33 | 0.23 / 0.19 | — |
+
+- The probe score is best in every kind × task block (binary: semi 0.65 vs b0 0.46, synth 0.68 vs 0.54;
+  regression: 0.82 vs 0.65, 0.84 vs 0.76). Its gain is largest in the hard cells: synthetic p = 80, n = 200,
+  binary, medium signal 0.78 vs 0.34; weak 0.59 vs 0.28. It also has the fewest decoys in the top 8 and the best
+  product-pair rank on synthetic tables (49 vs 64 for b0; on semi-synthetic tables tied with `qonly`, 12.6 vs 17.5).
+- **The shuffle details don't matter much.** b0, plain and conditional shuffles are within about 0.03 of each
+  other. So b0's own randomness (b0 vs `plain_ctx`) and the impossible rows of a plain shuffle (plain vs `cond`)
+  cost little accuracy. Whether they cost stability is not measured here.
+- **A2: context ≈ query rows.** Scoring the same shuffle on the labelled context rows or on unlabelled query rows
+  gives the same recall (0.57 vs 0.58 semi, 0.66 vs 0.66 synth), and the same per token and per layer
+  (`a5_tokens_layers.csv`). So **b0 is not mainly the row's own label**, against the phase 0 suspicion.
+- The label-free `qonly` score beats b0 on semi-synthetic tables (0.63 vs 0.55) and is slightly below it on
+  synthetic ones (0.63 vs 0.65).
+- Retention and steering are poor scores (steering near chance). Drop them as selectors.
+- **Difficulty grid:** 51 cell × condition entries at chance (mostly synthetic `very_weak` and n = 200 binary),
+  33 at the ceiling (mostly regression at n = 4,000). Useful for the pre-registration's difficulty steps.
+
+**Q1: what is in the CLS.** Probes are 5-fold ridge on query rows, R² (medians, `e1_atlas.csv`):
+
+| Probe target | synth: own | other | perm | random ReLU | semi: own | other | perm | random ReLU |
+|---|---|---|---|---|---|---|---|---|
+| f (own target's signal) | **0.85** | 0.54 | 0.47 | 0.59 | **0.96** | 0.83 | 0.86 | 0.24 |
+| y | 0.71 | 0.52 | 0.48 | 0.56 | 0.80 | 0.71 | 0.74 | 0.46 |
+| linear parts | 1.00 | 0.84–0.89 | 0.69–0.80 | 0.95–0.96 | 0.99 | 0.93–0.95 | 0.95–0.97 | −0.11–0.43 |
+| sin / quadratic / threshold | 0.98–0.99 | 0.33–0.59 | 0.29–0.52 | 0.23–0.66 | 0.97–0.98 | 0.70–0.83 | 0.74–0.90 | 0.28–0.45 |
+| **product x₆·x₇** | **0.10** | 0.03 | 0.00 | 0.18 | 0.81 | 0.67 | 0.69 | 0.53 |
+
+- **The CLS is a supervised summary: the context labels steer it.** The own target's f is read much better under
+  the own labelling than under the other target's or permuted labels, and the reverse for f_other (synthetic
+  0.54 own vs 0.85 other). Linear CKA between own and other/perm embeddings falls through the layers (synthetic:
+  0.53 → 0.29 / 0.16 at the CLS; semi: 0.80 → 0.66 / 0.72). The y and f probes rise steadily over the 6 layers
+  under `own` (synthetic f 0.56 → 0.83) but much less under `other`/`perm`, so the label information builds up
+  through the encoder, not only in the readout (`e1_layers.csv`).
+- **It makes nonlinear main effects linearly readable** (synthetic: sin, quadratic, threshold at 0.98–0.99 vs
+  0.14–0.71 for raw X or random features), but only under its own labels.
+- **It does not encode the pure product** on synthetic data (0.10, below random ReLU features). This matches the
+  interaction weakness of the other TFM selectors (part 1). The semi-synthetic 0.81 is likely not a real
+  interaction read-out: real columns are correlated, so the product has marginal signal there.
+- **Retention is label-aware** (`e1_retention.csv`, R² of x_j from the CLS, mean): relevant features are kept
+  better under the own labels (linear 0.92, sin 0.89, threshold 0.92) than under the other target's (0.82, 0.76,
+  0.79); the other target's relevant features the other way round (0.76 own vs 0.86 other). With permuted labels
+  the CLS keeps more noise (0.62 vs 0.40), missing-value and odd columns (missing40 0.54 vs 0.28, highcard 0.21–0.24
+  vs 0.06–0.07): without meaningful labels it falls back to a generic summary of X.
+- **A1, target swap:** only about half of a relevant feature's b0 score disappears when the target is swapped
+  (median label share 0.50 semi, 0.56 synth; `qonly` 0.60 / 0.68). The rest of the score does not depend on the
+  label.
+- **A3, feature types** (mean percentile rank under b0, synthetic): main effects 0.90–0.93, interaction members
+  0.56, decoys 0.59, noise 0.40; the exact copy of a relevant feature 0.79. Distinctive noise is ranked at or *below*
+  plain noise (bimodal 0.20, missing40 0.14, highcard 0.26–0.40, heavy tail 0.39), so Kumo CLS is not fooled by
+  odd columns.
+
+**Caveats.**
+- The raw-X ridge probe fails on the semi-synthetic tables (R² −2 to −134: unscaled, heavy-tailed real columns),
+  so there compare the CLS with the random-ReLU baseline, not with raw X.
+- **Data source of the semi-synthetic tables:** all 72 record `data_source = data_foundry_container`, not
+  `tabarena_task` (the TabArena cache was not found). X is the same dataset; whether its preprocessing exactly
+  matches what the benchmark feeds Kumo CLS is not checked.
+- Target b is a correlated proxy of target a (latent ρ = 0.6, see the deviations), which makes the
+  own-vs-other contrasts conservative.
+
+**What follows (to discuss with Markus).**
+- Build **B2, the probe score**, first. It is the best score here and costs no extra passes. Then measure its
+  stability and validity on SelectArena, the targets that matter (stability is Kumo CLS's weak point).
+- B3 (label-free) is a second candidate. B5 (pair score) has little support: the CLS does not hold the pure
+  product, so a pair score from it would have nothing to read.
+- Since b0 ≈ plain ≈ conditional in accuracy, the stability gap must be looked for in the randomness (row
+  subsample, blocks, recipe, one shuffle per feature), not in the shuffle type.
 
 #### Design details
 
